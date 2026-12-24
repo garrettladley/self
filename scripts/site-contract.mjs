@@ -218,7 +218,6 @@ function checkStructuredData(routes) {
   const expectedPersonId = new URL("/#person", siteOrigin).href;
   const pageTypes = {
     "/": "ProfilePage",
-    "/experience": "ProfilePage",
     "/projects": "CollectionPage",
     "/library": "CollectionPage",
   };
@@ -269,6 +268,11 @@ function checkStructuredData(routes) {
       for (const child of Object.values(value)) checkAuthors(child);
     }
     documents.forEach(checkAuthors);
+
+    const websites = entities.filter((entity) => entity["@type"] === "WebSite");
+    if (websites.length !== (route === "/" ? 1 : 0)) {
+      fail(`${route}: WebSite JSON-LD belongs on the home page only`);
+    }
 
     if (route === "/projects") {
       const list = entities.find((entity) => entity["@type"] === "ItemList");
@@ -397,6 +401,26 @@ function checkRss() {
   checkReference(selfUrl ?? "", new URL("/rss.xml", siteOrigin), "rss.xml");
 }
 
+// The feed and /blog exist for readers only once a post is published.
+function checkWritingVisibility(routes, hasBlogRoute) {
+  for (const { path, route } of routes) {
+    const advertisesRss = [...readFileSync(path, "utf8").matchAll(/<link\b[^>]*>/gi)].some(
+      (match) => attributes(match[0]).type === "application/rss+xml",
+    );
+    if (advertisesRss !== hasBlogRoute) {
+      fail(`${route}: RSS link must be present only when posts are published`);
+    }
+  }
+
+  const vercelConfig = JSON.parse(readFileSync(resolve("vercel.json"), "utf8"));
+  const redirectsBlog = vercelConfig.routes.some(
+    (route) => !route.has && route.headers?.Location && new RegExp(route.src).test("/blog"),
+  );
+  if (hasBlogRoute && redirectsBlog) {
+    fail("vercel.json redirects /blog, which hides the generated page; remove that route");
+  }
+}
+
 function checkLlms(hasBlogRoute) {
   const llms = readOutputFile("llms.txt");
   if (!llms) {
@@ -417,6 +441,9 @@ function checkLlms(hasBlogRoute) {
         return false;
       }
     });
+    if (links.some((link) => new URL(link, sourceUrl).pathname === "/rss.xml")) {
+      fail("llms.txt advertises the RSS feed even though no posts are published");
+    }
     if (hasWritingLink) {
       fail("llms.txt advertises /blog even though no blog route was generated");
     }
@@ -433,7 +460,9 @@ checkStructuredData(routes);
 const sitemapRoutes = checkSitemap(routes);
 checkRobots();
 checkRss();
-checkLlms(sitemapRoutes.some((route) => route === "/blog" || route.startsWith("/blog/")));
+const hasBlogRoute = sitemapRoutes.some((route) => route === "/blog" || route.startsWith("/blog/"));
+checkLlms(hasBlogRoute);
+checkWritingVisibility(routes, hasBlogRoute);
 
 if (failures.length > 0) {
   console.error(`site contract failed with ${failures.length} issue(s):`);
