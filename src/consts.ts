@@ -33,7 +33,7 @@ export const PERSON = {
 
 export const AUTHOR = PERSON.name;
 export const ROLE_AND_COMPANY = `${PERSON.role} at ${PERSON.company}`;
-export const SITE_DESCRIPTION = `${ROLE_AND_COMPANY}, based in ${PERSON.location}. ${PERSON.bio}`;
+export const SITE_DESCRIPTION = `${ROLE_AND_COMPANY} in ${PERSON.location}, building products, distributed systems, and developer tools in Go and Rust.`;
 
 export const SOCIAL_PROFILES = {
   github: {
@@ -47,6 +47,6 @@ export const SOCIAL_PROFILES = {
   },
   linkedin: {
     label: "LinkedIn",
-    url: "https://linkedin.com/in/garrettladley",
+    url: "https://www.linkedin.com/in/garrettladley",
   },
 } as const;

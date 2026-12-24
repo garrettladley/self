@@ -4,6 +4,17 @@ export function personId(site: URL): string {
   return new URL("/#person", site).href;
 }
 
+export function websiteSchema(site: URL) {
+  return {
+    "@type": "WebSite",
+    "@id": new URL("/#website", site).href,
+    name: PERSON.name,
+    alternateName: site.hostname,
+    url: new URL("/", site).href,
+    publisher: { "@id": personId(site) },
+  };
+}
+
 export function personSchema(site: URL) {
   return {
     "@type": "Person",

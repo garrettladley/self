@@ -218,7 +218,6 @@ function checkStructuredData(routes) {
   const expectedPersonId = new URL("/#person", siteOrigin).href;
   const pageTypes = {
     "/": "ProfilePage",
-    "/experience": "ProfilePage",
     "/projects": "CollectionPage",
     "/library": "CollectionPage",
   };
@@ -269,6 +268,11 @@ function checkStructuredData(routes) {
       for (const child of Object.values(value)) checkAuthors(child);
     }
     documents.forEach(checkAuthors);
+
+    const websites = entities.filter((entity) => entity["@type"] === "WebSite");
+    if (websites.length !== (route === "/" ? 1 : 0)) {
+      fail(`${route}: WebSite JSON-LD belongs on the home page only`);
+    }
 
     if (route === "/projects") {
       const list = entities.find((entity) => entity["@type"] === "ItemList");
@@ -397,6 +401,17 @@ function checkRss() {
   checkReference(selfUrl ?? "", new URL("/rss.xml", siteOrigin), "rss.xml");
 }
 
+// The /blog redirect only stands in until a post is published.
+function checkBlogRedirect(hasBlogRoute) {
+  const vercelConfig = JSON.parse(readFileSync(resolve("vercel.json"), "utf8"));
+  const redirectsBlog = vercelConfig.routes.some(
+    (route) => !route.has && route.headers?.Location && new RegExp(route.src).test("/blog"),
+  );
+  if (hasBlogRoute && redirectsBlog) {
+    fail("vercel.json redirects /blog, which hides the generated page; remove that route");
+  }
+}
+
 function checkLlms(hasBlogRoute) {
   const llms = readOutputFile("llms.txt");
   if (!llms) {
@@ -433,7 +448,9 @@ checkStructuredData(routes);
 const sitemapRoutes = checkSitemap(routes);
 checkRobots();
 checkRss();
-checkLlms(sitemapRoutes.some((route) => route === "/blog" || route.startsWith("/blog/")));
+const hasBlogRoute = sitemapRoutes.some((route) => route === "/blog" || route.startsWith("/blog/"));
+checkLlms(hasBlogRoute);
+checkBlogRedirect(hasBlogRoute);
 
 if (failures.length > 0) {
   console.error(`site contract failed with ${failures.length} issue(s):`);

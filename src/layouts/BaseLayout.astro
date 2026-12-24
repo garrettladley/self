@@ -8,7 +8,11 @@ import PostHog from "../components/PostHog.astro";
 import { AUTHOR, SITE_DESCRIPTION, SOCIAL_PROFILES } from "../consts";
 import { getSiteUrl, isVercelPreview } from "../utils/site-url";
 import { canonicalUrl } from "../utils/url";
-import { personId, personSchema } from "../utils/structured-data";
+import {
+  personId,
+  personSchema,
+  websiteSchema,
+} from "../utils/structured-data";
 
 interface Props {
   title?: string;
@@ -30,6 +34,7 @@ const {
 
 const site = getSiteUrl({ url: Astro.url, site: Astro.site });
 const canonical = canonicalUrl(Astro.url.pathname, site);
+const isHome = canonical.pathname === "/";
 const personReference = { "@id": personId(site) };
 const pageEntity =
   mainEntity ?? (pageType === "ProfilePage" ? personReference : undefined);
@@ -37,6 +42,8 @@ const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
     personSchema(site),
+    // Google reads the site name from the home page only.
+    ...(isHome ? [websiteSchema(site)] : []),
     {
       "@type": pageType,
       "@id": `${canonical.href}#webpage`,
