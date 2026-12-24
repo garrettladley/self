@@ -52,7 +52,7 @@ function generateLlmsTxt(posts: BlogPost[], site: URL): string {
     writingPageLine,
     `- [Projects](${absoluteUrl("/projects")}): Open-source and personal software projects`,
     `- [Library](${absoluteUrl("/library")}): Books read by year`,
-    posts.length > 0 ? `- [RSS](${absoluteUrl("/rss.xml")}): Feed for new writing` : "",
+    `- [RSS](${absoluteUrl("/rss.xml")}): Feed for new writing`,
   ]
     .filter(Boolean)
     .join("\n");

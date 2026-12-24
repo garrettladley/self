@@ -401,17 +401,8 @@ function checkRss() {
   checkReference(selfUrl ?? "", new URL("/rss.xml", siteOrigin), "rss.xml");
 }
 
-// The feed and /blog exist for readers only once a post is published.
-function checkWritingVisibility(routes, hasBlogRoute) {
-  for (const { path, route } of routes) {
-    const advertisesRss = [...readFileSync(path, "utf8").matchAll(/<link\b[^>]*>/gi)].some(
-      (match) => attributes(match[0]).type === "application/rss+xml",
-    );
-    if (advertisesRss !== hasBlogRoute) {
-      fail(`${route}: RSS link must be present only when posts are published`);
-    }
-  }
-
+// The /blog redirect only stands in until a post is published.
+function checkBlogRedirect(hasBlogRoute) {
   const vercelConfig = JSON.parse(readFileSync(resolve("vercel.json"), "utf8"));
   const redirectsBlog = vercelConfig.routes.some(
     (route) => !route.has && route.headers?.Location && new RegExp(route.src).test("/blog"),
@@ -441,9 +432,6 @@ function checkLlms(hasBlogRoute) {
         return false;
       }
     });
-    if (links.some((link) => new URL(link, sourceUrl).pathname === "/rss.xml")) {
-      fail("llms.txt advertises the RSS feed even though no posts are published");
-    }
     if (hasWritingLink) {
       fail("llms.txt advertises /blog even though no blog route was generated");
     }
@@ -462,7 +450,7 @@ checkRobots();
 checkRss();
 const hasBlogRoute = sitemapRoutes.some((route) => route === "/blog" || route.startsWith("/blog/"));
 checkLlms(hasBlogRoute);
-checkWritingVisibility(routes, hasBlogRoute);
+checkBlogRedirect(hasBlogRoute);
 
 if (failures.length > 0) {
   console.error(`site contract failed with ${failures.length} issue(s):`);
