@@ -53,6 +53,8 @@ export default defineConfig({
   },
   markdown: {
     processor: satteri({
+      // Geist has this arrow. It lacks the default one, which can also show up as an emoji.
+      features: { gfm: { footnotes: { backContent: "↑" } } },
       mdastPlugins: [mdastRequireMarkdownForm, mdastReadingTimePlugin],
       hastPlugins: [hastExternalLinks(siteOrigin)],
     }),
