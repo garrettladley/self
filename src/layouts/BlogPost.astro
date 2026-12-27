@@ -12,6 +12,7 @@ import { getSiteUrl, canonicalUrl } from "../site/url";
 import { personId } from "../site/structured-data";
 
 interface Props {
+  slug: string;
   title: string;
   description: string;
   pubDate: Date;
@@ -49,6 +50,7 @@ const share = await shareCard(card);
   <main
     class="doc flow"
     data-analytics-page-view={ANALYTICS_EVENTS.blogPostViewed}
+    data-analytics-slug={Astro.props.slug}
     data-analytics-title={title}
     data-analytics-tags={JSON.stringify(tags)}
   >
