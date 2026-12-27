@@ -8,7 +8,7 @@ import { chromium } from "playwright";
 const baseURL = process.env.A11Y_BASE_URL ?? "http://localhost:4321";
 const outputDirectory = resolve(process.env.SITE_OUTPUT_DIR ?? "dist");
 
-function outputFiles(directory = outputDirectory) {
+function outputFiles(directory = outputDirectory): string[] {
   if (!existsSync(directory)) return [];
 
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -17,7 +17,7 @@ function outputFiles(directory = outputDirectory) {
   });
 }
 
-function routeFromHtml(path) {
+function routeFromHtml(path: string): string | undefined {
   const relativePath = relative(outputDirectory, path).replaceAll("\\", "/");
   if (relativePath === "index.html") return "/";
   if (relativePath === "404.html") return "/404";
@@ -30,17 +30,17 @@ function routeFromHtml(path) {
   return undefined;
 }
 
-function xmlLocations(xml) {
+function xmlLocations(xml: string): string[] {
   return [...xml.matchAll(/<loc>([\s\S]*?)<\/loc>/gi)].map((match) =>
     match[1].trim().replaceAll("&amp;", "&").replaceAll("&lt;", "<").replaceAll("&gt;", ">"),
   );
 }
 
-function sitemapRoutes() {
+function sitemapRoutes(): string[] {
   const indexPath = join(outputDirectory, "sitemap-index.xml");
   if (!existsSync(indexPath)) return [];
 
-  const routes = [];
+  const routes: string[] = [];
   for (const sitemapLocation of xmlLocations(readFileSync(indexPath, "utf8"))) {
     let sitemapURL;
     try {

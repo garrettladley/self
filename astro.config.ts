@@ -1,16 +1,25 @@
-// @ts-check
 import process from "node:process";
+import { fileURLToPath } from "node:url";
 import { defineConfig, envField } from "astro/config";
 import vercel from "@astrojs/vercel";
 import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
 
+import { satteri } from "@astrojs/markdown-satteri";
 import mdx from "@astrojs/mdx";
-import { resolveSiteOrigin } from "./src/utils/site-origin.mjs";
+import { blogLastModified } from "./src/data/blog-files.ts";
+import { hastExternalLinks, pruneFavicons } from "./src/markdown/external-links.ts";
+import { mdastRequireMarkdownForm } from "./src/markdown/plain-markdown.ts";
+import { mdastReadingTimePlugin } from "./src/markdown/reading-time.ts";
+import { resolveSiteOrigin } from "./src/site/origin.ts";
+
+const blogDirectory = fileURLToPath(new URL("./src/content/blog", import.meta.url));
+const lastModified = blogLastModified(blogDirectory);
+const siteOrigin = resolveSiteOrigin(process.env);
 
 // https://astro.build/config
 export default defineConfig({
-  site: resolveSiteOrigin(process.env),
+  site: siteOrigin,
   output: "static",
   adapter: vercel(),
   trailingSlash: "never",
@@ -21,10 +30,12 @@ export default defineConfig({
         if (url.pathname !== "/") {
           url.pathname = url.pathname.replace(/\/+$/, "");
         }
-        return { ...item, url: url.href };
+        const lastmod = lastModified.get(url.pathname);
+        return { ...item, url: url.href, ...(lastmod && { lastmod }) };
       },
     }),
     mdx(),
+    pruneFavicons(),
   ],
   env: {
     schema: {
@@ -41,6 +52,10 @@ export default defineConfig({
     },
   },
   markdown: {
+    processor: satteri({
+      mdastPlugins: [mdastRequireMarkdownForm, mdastReadingTimePlugin],
+      hastPlugins: [hastExternalLinks(siteOrigin)],
+    }),
     shikiConfig: {
       // Light-only site: github-light colors on our own surface panel.
       // defaultColor:false emits the color as a CSS var so our surface bg wins.

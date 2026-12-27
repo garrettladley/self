@@ -1,6 +1,6 @@
 const DEFAULT_SITE_URL = "https://garrettladley.com";
 
-export function resolveSiteOrigin(env) {
+export function resolveSiteOrigin(env: Record<string, string | undefined>): string {
   const previewHost = env.VERCEL_BRANCH_URL || env.VERCEL_URL;
   const previewUrl =
     env.VERCEL_ENV === "preview" && previewHost ? `https://${previewHost}` : undefined;

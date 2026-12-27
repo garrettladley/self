@@ -4,8 +4,8 @@ import { library } from "../data/library";
 import { experience } from "../data/experience";
 import { AUTHOR, SITE_DESCRIPTION, SOCIAL_PROFILES } from "../consts";
 import { getBlogPosts, type BlogPost } from "../data/blog";
-import { withOutboundTracking } from "../utils/outbound-url";
-import { getSiteUrl } from "../utils/site-url";
+import { withOutboundTracking } from "../analytics";
+import { getSiteUrl } from "../site/url";
 
 function generateLlmsTxt(posts: BlogPost[], site: URL): string {
   const absoluteUrl = (path: string) => new URL(path, site).href;
@@ -38,7 +38,7 @@ function generateLlmsTxt(posts: BlogPost[], site: URL): string {
       ? `## Writing\n\n${posts
           .map(
             (post) =>
-              `- [${post.data.title}](${absoluteUrl(`/blog/${post.id}`)}): ${post.data.description}`,
+              `- [${post.data.title}](${absoluteUrl(`/blog/${post.id}.md`)}): ${post.data.description}`,
           )
           .join("\n")}\n\n`
       : "";

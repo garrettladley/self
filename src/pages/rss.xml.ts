@@ -2,7 +2,7 @@ import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
 import { AUTHOR } from "../consts";
 import { getBlogPosts } from "../data/blog";
-import { getSiteUrl } from "../utils/site-url";
+import { getSiteUrl } from "../site/url";
 
 const FEED_PATH = "/rss.xml";
 

@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { getSiteUrl } from "../utils/site-url";
+import { getSiteUrl } from "../site/url";
 
 export const GET: APIRoute = (context) => {
   const sitemapUrl = new URL("/sitemap-index.xml", getSiteUrl(context));

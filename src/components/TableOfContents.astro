@@ -1,0 +1,98 @@
+---
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+type Section = MarkdownHeading & { children: MarkdownHeading[] };
+
+const sections: Section[] = [];
+for (const heading of Astro.props.headings) {
+  if (heading.depth === 2) sections.push({ ...heading, children: [] });
+  if (heading.depth === 3) sections.at(-1)?.children.push(heading);
+}
+---
+
+{
+  sections.length > 1 && (
+    <nav
+      class="border-b border-border pb-[1.6em] text-[0.875rem]"
+      aria-label="Table of contents"
+    >
+      <details open>
+        <summary class="inline-flex cursor-pointer list-none items-center gap-[0.5ch] py-[0.2em] text-foreground-dim hover:text-accent">
+          <svg
+            class="size-[0.75em]"
+            viewBox="0 0 12 12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            aria-hidden="true"
+          >
+            <path d="M2 4l4 4 4-4" />
+          </svg>
+          Contents
+        </summary>
+        <ol class="pt-[0.3em] pl-[1.25em]">
+          {sections.map(({ slug, text, children }) => (
+            <li>
+              <a class="link-quiet inline-block py-[0.2em]" href={`#${slug}`}>
+                {text}
+              </a>
+              {children.length > 0 && (
+                <ol class="pl-[1.2em]">
+                  {children.map((child) => (
+                    <li>
+                      <a
+                        class="link-quiet inline-block py-[0.2em]"
+                        href={`#${child.slug}`}
+                      >
+                        {child.text}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </li>
+          ))}
+        </ol>
+      </details>
+    </nav>
+  )
+}
+
+<style>
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details:not([open]) svg {
+    rotate: -90deg;
+  }
+
+  details::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    /* Room for the links' focus ring, which the clip would otherwise cut. */
+    overflow-clip-margin: 6px;
+    contain: layout;
+  }
+
+  details:not([open])::details-content {
+    block-size: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    svg {
+      transition: rotate 0.2s;
+    }
+
+    details::details-content {
+      transition: block-size, content-visibility;
+      transition-duration: 0.2s;
+      transition-timing-function: ease-in-out;
+      transition-behavior: allow-discrete;
+    }
+  }
+</style>

@@ -1,0 +1,8 @@
+/* What the hues mean in all of this post's figures: tokens billed by use, tokens on a flat
+   plan, capacity or allowance that goes unused, and offers to win new users. */
+:root {
+  --color-figure-api: var(--color-violet);
+  --color-figure-subscriber: var(--color-orange);
+  --color-figure-unused: var(--color-pink);
+  --color-figure-new-user: var(--color-blue);
+}

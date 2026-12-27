@@ -1,10 +1,11 @@
 /*
- * A plain-text document. One monospace family, one accent. Light only.
+ * A plain document. Geist Sans for reading, Geist Mono for code and small
+ * metadata (dates, years, tags), one accent. Light only.
  *
  * Tailwind v4 is configured CSS-first: tokens declared in `@theme` are emitted
  * as `:root` custom properties *and* registered as utilities, so a color like
- * `--color-foreground-soft` is usable as `text-foreground-soft`, the font as
- * `font-mono`, and the document measure as `max-w-doc`.
+ * `--color-foreground-soft` is usable as `text-foreground-soft`, the fonts
+ * as `font-sans` / `font-mono`, and the document measure as `max-w-doc`.
  */
 
 @theme {
@@ -16,15 +17,38 @@
   --color-surface: #ecebe4;
   --color-border: #e0ddd3;
 
+  --font-sans: "Geist", "Geist Fallback", system-ui, sans-serif;
   --font-mono:
-    "Lilex", "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    "Geist Mono", "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+    monospace;
 
   /* The single document measure, centered on every page (see .doc). */
   --container-doc: 42rem;
 
-  /* Recurring small type sizes (utilities: text-meta / text-wordmark). */
+  /* Recurring type sizes (utilities: text-meta / text-wordmark / text-title). */
   --text-meta: 0.8125rem;
-  --text-wordmark: 1.0625rem;
+  --text-wordmark: 1.125rem;
+  --text-title: 1.5rem;
+}
+
+/*
+ * Palette for figures: one step per hue, named without a number so it sits beside
+ * Tailwind's own scale (`bg-blue` is ours, `bg-blue-500` is theirs). `static` emits
+ * every token even when only a canvas reads it. Several are under 3:1 on the page.
+ */
+@theme static {
+  --color-brown: #a36e3a;
+  --color-clay: #da7758;
+  --color-red: #fe3342;
+  --color-orange: #fd690e;
+  --color-amber: #f79411;
+  --color-green: #13c16f;
+  --color-teal: #15baa6;
+  --color-blue: #1f87fc;
+  --color-violet: #935efd;
+  --color-pink: #fd369b;
+  --color-gray: #777777;
+  --color-frost: #8fa8c8;
 }
 
 /* Non-tokenized custom properties: fluid document padding and the accent-tinted

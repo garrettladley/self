@@ -1,0 +1,118 @@
+---
+/**
+ * Lets a reader move through a figure one unit of time at a time, by pointer or keyboard.
+ * Put `data-track` on the area that responds and `data-step={n}` on each stroke. Fires
+ * `scrub` with the current step, or null when the reader leaves. The figure listens,
+ * and sets the slider's `aria-valuetext` to match what it shows.
+ */
+interface Props {
+  /** What the slider moves through, for screen readers. */
+  label: string;
+  count: number;
+  /** Keep the steps already passed lit, for figures that add up over time. */
+  cumulative?: boolean;
+}
+const { label, count, cumulative = false } = Astro.props;
+---
+
+<div class:list={["scrubber", { cumulative }]} data-scrubber>
+  <slot />
+  <input type="range" min="0" max={count - 1} value="0" aria-label={label} />
+</div>
+
+<style>
+  .scrubber {
+    position: relative;
+  }
+  /* The strokes show the slider's state, so the control itself stays invisible. */
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .scrubber:not([data-tapped]):has(input:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  .scrubber :global([data-track]) {
+    touch-action: pan-y;
+    cursor: crosshair;
+  }
+  .scrubber :global([data-step]) {
+    transition: opacity 160ms ease-out;
+  }
+  .scrubber[data-active]:not(.cumulative) :global([data-step]:not([data-on])),
+  .cumulative :global([data-on] ~ [data-step]) {
+    opacity: 0.28;
+  }
+  @media (scripting: none) {
+    input {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { mount } from "../lib/stage";
+
+  mount("[data-scrubber]", (root) => {
+    const input = root.querySelector("input")!;
+    const strokes = [...root.querySelectorAll<HTMLElement>("[data-step]")];
+    let current: number | null = null;
+
+    const show = (step: number | null) => {
+      if (step === current) return;
+      current = step;
+      root.toggleAttribute("data-active", step !== null);
+      for (const el of strokes)
+        el.toggleAttribute("data-on", Number(el.dataset.step) === step);
+      if (step !== null) input.value = String(step);
+      root.dispatchEvent(
+        new CustomEvent("scrub", { detail: step, bubbles: true }),
+      );
+    };
+
+    const point = (e: PointerEvent) => {
+      const track = (e.target as Element).closest("[data-track]");
+      if (!track) return show(null);
+      let best = Infinity;
+      let step = 0;
+      for (const el of track.querySelectorAll<HTMLElement>("[data-step]")) {
+        const box = el.getBoundingClientRect();
+        const d = Math.abs(box.left + box.width / 2 - e.clientX);
+        if (d >= best) continue;
+        best = d;
+        step = Number(el.dataset.step);
+      }
+      show(step);
+    };
+
+    root.addEventListener("pointermove", point);
+    root.addEventListener("pointerdown", (e) => {
+      point(e);
+      // Holding focus keeps a tapped stroke selected until the reader taps elsewhere.
+      if (e.pointerType === "mouse" || current === null) return;
+      root.toggleAttribute("data-tapped", true);
+      input.focus({ preventScroll: true });
+    });
+    root.addEventListener("keydown", () => root.removeAttribute("data-tapped"));
+    // A tap also sends a mousedown, which would take that focus away again.
+    root.addEventListener("mousedown", (e) => {
+      if ((e.target as Element).closest("[data-track]")) e.preventDefault();
+    });
+    root.addEventListener("pointerleave", (e) => {
+      if (e.pointerType === "mouse") show(null);
+    });
+    input.addEventListener("focus", () => show(Number(input.value)));
+    input.addEventListener("input", () => show(Number(input.value)));
+    input.addEventListener("blur", () => {
+      root.removeAttribute("data-tapped");
+      show(null);
+    });
+  });
+</script>

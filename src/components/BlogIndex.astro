@@ -2,7 +2,8 @@
 import { AUTHOR } from "../consts";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeader from "./PageHeader.astro";
-import { formatDate } from "../utils/date";
+import PostCard from "./PostCard.astro";
+import FormattedDate from "./FormattedDate.astro";
 import type { BlogPost } from "../data/blog";
 import { ANALYTICS_EVENTS } from "../analytics";
 
@@ -17,15 +18,20 @@ const { posts } = Astro.props;
   <main class="doc flow">
     <PageHeader title="Writing" />
 
-    <ul class="flex flex-col gap-[1.1em]" role="list">
+    <ul class="flex flex-col gap-[2.8em]" role="list">
       {
-        posts.map((post) => (
+        posts.map((post, index) => (
           <li>
-            <a class="link" href={`/blog/${post.id}`}>
-              {post.data.title}
+            <a
+              class="link group block"
+              href={`/blog/${post.id}`}
+              data-card-trigger
+            >
+              <PostCard card={post.data.card} priority={index === 0} />
+              <span class="mt-[0.8em] block">{post.data.title}</span>
             </a>
-            <p class="text-meta text-foreground-dim">
-              {formatDate(post.data.pubDate)}
+            <p class="meta">
+              <FormattedDate date={post.data.pubDate} />
             </p>
           </li>
         ))

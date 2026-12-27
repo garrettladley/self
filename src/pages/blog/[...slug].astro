@@ -22,15 +22,19 @@ const { post, posts } = Astro.props as {
   post?: BlogPostEntry;
   posts?: BlogPostEntry[];
 };
-const Content = post ? (await render(post)).Content : undefined;
+const rendered = post ? await render(post) : undefined;
 ---
 
 {
   posts ? (
     <BlogIndex posts={posts} />
-  ) : post && Content ? (
-    <BlogPost {...post.data}>
-      <Content />
+  ) : post && rendered ? (
+    <BlogPost
+      {...post.data}
+      minutesRead={rendered.remarkPluginFrontmatter.minutesRead}
+      headings={rendered.headings}
+    >
+      <rendered.Content />
     </BlogPost>
   ) : null
 }
