@@ -33,7 +33,12 @@ const { used, expires, metered } = outcome(START, true);
 const spent = Math.round((used / WEEK_USD) * LINES);
 ---
 
-<figure data-breakage data-top={TOP} style={`--cap:${CAP / TOP}`}>
+<figure
+  data-analytics-interactive="breakage"
+  data-breakage
+  data-top={TOP}
+  style={`--cap:${CAP / TOP}`}
+>
   <p class="sr-only">{alt}</p>
   <div class="controls">
     <fieldset>

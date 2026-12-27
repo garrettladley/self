@@ -32,7 +32,11 @@ const days = Array.from({ length: DAYS }, (_, day) => ({
 const TICKS = [0, 7, 14, 21];
 ---
 
-<figure data-playbook data-days={JSON.stringify(days)}>
+<figure
+  data-analytics-interactive="holiday-playbook"
+  data-playbook
+  data-days={JSON.stringify(days)}
+>
   <p class="sr-only">{alt}</p>
   <ul class="key" role="list">
     <li><i class="usual"></i>Usual limits</li>

@@ -44,6 +44,7 @@ const buckets = DAYS.flatMap((day) =>
 ---
 
 <figure
+  data-analytics-interactive="load-curve"
   data-load-curve
   data-averages={JSON.stringify(days.map((d) => d.average))}
   data-buckets={JSON.stringify(buckets)}
