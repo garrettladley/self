@@ -15,7 +15,7 @@ import { AUTHOR } from "../consts";
  *   - List pages:   pass `title` (e.g. "Projects"); it renders as a quiet
  *                   secondary <h1>.
  *   - Blog posts:   pass `title` plus `article`; the title carries the weight,
- *                   with meta/description coming through the slot.
+ *                   with the date line coming through the slot.
  */
 interface Props {
   title?: string;
@@ -28,8 +28,8 @@ const isHome = title === undefined;
 const wordmark =
   "block mb-[1.6em] text-wordmark font-medium tracking-[-0.01em] text-foreground";
 const titleClass = article
-  ? "text-wordmark font-medium tracking-[-0.01em] text-balance text-foreground"
-  : "text-[0.9375rem] font-normal text-foreground-dim";
+  ? "text-title leading-[1.25] font-medium tracking-[-0.02em] text-balance text-foreground"
+  : "font-normal text-foreground-dim";
 ---
 
 <header class="mb-[2.4em]">

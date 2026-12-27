@@ -47,17 +47,18 @@
       "status": 308
     },
     {
-      "src": "^/blog/?$",
-      "headers": {
-        "Location": "/"
-      },
-      "status": 307
-    },
-    {
       "src": "^/health$",
       "headers": {
         "Cache-Control": "no-store",
         "Content-Type": "text/plain; charset=utf-8"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/blog/([^/]+)\\.md$",
+      "headers": {
+        "Content-Type": "text/markdown; charset=utf-8",
+        "Link": "<https://garrettladley.com/blog/$1>; rel=\"canonical\", <https://garrettladley.com/llms.txt>; rel=\"describedby\""
       },
       "continue": true
     },

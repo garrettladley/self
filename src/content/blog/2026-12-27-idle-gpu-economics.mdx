@@ -1,0 +1,101 @@
+---
+title: "AI Labs Are Selling You Their Empty Seats"
+description: "Why Claude, Codex, Antigravity, and Grok Bot all raised their limits over the holidays, and what airline pricing says about your next rate limit."
+pubDate: 2026-12-27
+tags: ["ai", "economics", "infrastructure"]
+draft: false
+card:
+  image: ./cards/idle-gpu-economics/coasts.png
+  video: ./cards/idle-gpu-economics/coasts.mp4
+  alt: "A graph of enterprise software usage aligning with the workday. Stylized in crooked cut paper and chalk. Indigo for the East Coast, Violet for the West Coast, and Orange strips for leftover capacity."
+---
+
+import LoadCurveChart from "../../components/blog/idle-gpu-economics/LoadCurveChart.astro";
+import BreakageExplorer from "../../components/blog/idle-gpu-economics/BreakageExplorer.astro";
+import HolidayPlaybookMatrix from "../../components/blog/idle-gpu-economics/HolidayPlaybookMatrix.astro";
+
+OpenAI and Anthropic are legendary companies. Everyone comps them to SaaS companies. Not enough people comp them to airline companies.
+
+I went down this rabbit hole after watching Theo's [video](https://www.youtube.com/watch?v=vndWIXZtD1A) on the Anthropic 2x usage holiday promo. He goes on to say:
+
+> The reason the subs are so subsidized and so generous is because they're trying to get you to use them so they can do something with their GPUs when they're not serving enterprise traffic.
+
+Airlines buy the plane long before you buy the ticket. They make the lion's share of their best money on the weekday business traveler. An empty seat once the doors close is worth nothing. The labs have the same dynamic with GPUs.
+
+This week, the labs all showed their hands:
+
+- **Anthropic** has [2x usage](https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion) from December 21 through January 3, plus a one-time reset and extra guest passes ([@ClaudeDevs](https://x.com/ClaudeDevs/status/2135099285721289000)).
+- Tibo from **OpenAI** hit the reset button on [Christmas Day](https://x.com/thsottiaux/status/2136547424890200433), did it again on [Boxing Day](https://x.com/thsottiaux/status/2136595292728484104), and [announced another](https://x.com/thsottiaux/status/2136995950824673692) for December 27.
+- **Google**'s Antigravity users got a [reset](https://x.com/_mohansolo/status/2136233307503525904) on December 24.
+- **SpaceXSI** is running a [referral promo](https://x.com/bot/status/2134352582831165901) for Grok Bot along with [2x weekly limits](https://x.com/bot/status/2135511441415491678) through January 4.
+
+## Idle GPUs cannot be saved for later
+
+The classic bit is that we're compute constrained. True at 10am on a Tuesday, less so on Christmas morning.
+
+The labs have to buy, lease, or reserve their GPUs months before the demand shows up. They have to fulfill their commitments by paying for the hardware, datacenter, and power, regardless of customer use. It's not like they can just redeem the unused holiday GPU hours the first week of January when enterprises log back on again.
+
+Half of my degree was economics so I will say this for my professors - this is **perishable capacity**: use it or lose it.
+
+Enterprise usage roughly follows the workday. The East Coast logs on around 9am. At noon they go to lunch, right as the West Coast logs on at 9am their time. Subscribers fill the hole left by enterprises during nights, weekends, and the last 2 weeks of December.
+
+<LoadCurveChart alt="Three hourly charts of load on a fixed-size GPU cluster, in Pacific time, with mock numbers. The charts are as follows: weekday, weekend, and holiday" />
+
+Anthropic has tuned the dials in both directions this year:
+
+- **March 14:** [doubled usage outside peak hours](https://x.com/claudeai/status/2032911276226257206) for two weeks.
+- **March 26:** [tightened the 5-hour limits](https://x.com/trq212/status/2037254607001559305) during peak hours, 5am to 11am Pacific on weekdays.
+- **May 6:** [dropped the peak-hour limit](https://x.com/claudeai/status/2052060693269008586) after more compute came online through an agreement with SpaceXSI.
+- **December 21:** doubled limits all day for the holidays.
+
+The pattern is clear: subscribers get the enterprise's scraps.
+
+Funnily enough, they did a holiday usage boost in 2025 as well. Anthropic [doubled Pro and Max limits](https://x.com/claudeai/status/2003918730833608902) from December 25 through 31, and OpenAI [reset and doubled Codex limits](https://x.com/thsottiaux/status/2004100061933064395) until January 1. Call it off-season pricing.
+
+## Why no lab offered banked resets
+
+No one gave out **banked resets**, the kind you can save and use later (some expire, some don't).[^banked]
+
+[^banked]: Anthropic technically did give one out, but you had to [use it by December 24](https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion).
+
+Of course someone tried the gambit on Tibo, and he floated [resetting every day for a few days](https://x.com/thsottiaux/status/2136713824992731588) instead, then added ["Watch me"](https://x.com/thsottiaux/status/2136714611739308541) when someone suggested he was joking.
+
+All resets can be seen as generous, but Google's was the least. It was a single refill on Christmas Eve, so what you got depended on your timing. If you had just refreshed the day before and still had 90% remaining, it only netted you an extra 10%.
+
+It always comes back to the enterprise - Boris and Tibo can't have you using a banked reset first week of January once the Java 8 devs are back.
+
+## Breakage makes the $200 plan work
+
+Theo also estimated that with 2x on, a $200 a month plan is good for about [$6k a week in API-rate tokens](https://www.youtube.com/watch?v=vndWIXZtD1A&t=104s). His problem was [using it all](https://www.youtube.com/watch?v=vndWIXZtD1A&t=128s):
+
+> How the fuck do I drain this to zero? Because I got a lot of accounts, and despite my best efforts, and I have been trying pretty damn hard, I cannot make these numbers move.
+
+He had to reach for things for his agents to do. Going on to fall into the unfortunate meta of tech twitter as of late: posting prompts to run against your codebase.
+
+This is called **breakage**. Most subscribers won't use all of their usage before it resets. The users are still the bottleneck in the system, more likely to run out of time than tokens.
+
+The lab sets the price and usage, _and_ it can see how much everyone uses. They can tune the limits so the 2-prompt-Timmys can cover the maxxers. With this asymmetric information, the labs will come out on top.
+
+<BreakageExplorer alt="One week of a $200 plan, split into 5-hour windows that are each capped at $150, out of a $6,000 weekly allowance in API-rate dollars. Includes mock usage patterns of light, heavy, swarm, and 24/7 users. The numbers are all assumptions and not officially published" />
+
+## Why rate limits are stacked
+
+Rate limits are also how labs price discriminate. John Coogan and Jordi Hays from TBPN talked about this kind of pricing on [David Senra's podcast](https://www.youtube.com/watch?v=d3OScbLK-MQ&t=2244s), using Cars & Bids, the car auction site from YouTuber Doug DeMuro. If the only product you offer your audience is a $50 t-shirt, you get $50 from a college student and $50 from a billionaire. With Doug's business model, that same audience might make a few hundred dollars in fees on a $20,000 car but makes $100,000 on a $2 million one.
+
+Labs have an even more economically diverse customer base than cars - from students paying $20 to companies dropping millions on the API. If the $200 plan was just one big bucket of tokens you had for the month, somebody would leave agents running 24 hours a day until it was empty. There'd be no breakage left, and it would be a self-enabled infinite money glitch in their pricing.
+
+That's why there are several limits at once. Anthropic's [usage limits](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work) have a rolling 5-hour cap, a fixed weekly cap, and a separate cap for Fable, though verified top-tier plans skip the 5-hour one. OpenAI [got rid of the 5-hour cap on Pro](https://x.com/thsottiaux/status/2119296267545419987), but Plus still has it. If that was hard to read, I doubt Dario and Sam mind: it's tough to comparison shop when nobody can tell you how many tokens $200 buys.
+
+## What each lab was after
+
+The four promos had different purpose statements. Anthropic, OpenAI, and Google most likely had an idle GPU fleet and gave the extra capacity to their subscribers (and came away with some good PR). SpaceXSI went on an acquisition push, using the "cheap week" to lower their CAC. On top of 2x weekly limits, Grok Bot has two-week trials that auto-renew at $30/mo, and $25 in referral credits.
+
+<HolidayPlaybookMatrix alt="A timeline of the four holiday offers from December 18 to January 11" />
+
+## Your plan is funded by the enterprise
+
+None of this will come as a surprise to some. Many industries work this way: the enterprise foots the bill and the rest of us are allowed to play.
+
+I've been enjoying the token shower myself. Just recognize it for what it is. There might be some holiday cheer in the labs' hearts, but this is a business move. The airlines call it **yield management**.
+
+Happy Holidays from RevOps.

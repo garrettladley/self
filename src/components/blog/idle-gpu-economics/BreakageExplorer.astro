@@ -1,0 +1,438 @@
+---
+import "./figures.css";
+import {
+  CAP,
+  DEMAND,
+  VERDICT,
+  WEEK_USD,
+  outcome,
+  type Who,
+} from "./data/usage";
+import Scrubber from "./controls/Scrubber.astro";
+import Switch from "./controls/Switch.astro";
+
+interface Props {
+  /** What the figure shows, for screen readers and the Markdown version. */
+  alt: string;
+}
+const { alt } = Astro.props;
+
+const USERS: [who: Who, name: string][] = [
+  ["light", "Light"],
+  ["heavy", "Heavy"],
+  ["swarm", "Swarm"],
+  ["nonstop", "24/7"],
+];
+const START: Who = "heavy";
+const TOP = 3.3; // Percent of the week at the top of the plot.
+const LINES = 60; // The week's allowance, at $100 a line.
+
+const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
+const windows = DEMAND[START].map((percent) => percent / TOP);
+const { used, expires, metered } = outcome(START, true);
+const spent = Math.round((used / WEEK_USD) * LINES);
+---
+
+<figure data-breakage data-top={TOP} style={`--cap:${CAP / TOP}`}>
+  <p class="sr-only">{alt}</p>
+  <div class="controls">
+    <fieldset>
+      <legend class="sr-only">Kind of user</legend>
+      {
+        USERS.map(([who, name]) => (
+          <label>
+            <input
+              type="radio"
+              name="breakage-user"
+              value={who}
+              checked={who === START}
+            />
+            {name}
+          </label>
+        ))
+      }
+    </fieldset>
+    <Switch label="5-hour cap" />
+  </div>
+
+  <Scrubber label="Time of week" count={windows.length} cumulative>
+    <div class="week" data-track aria-hidden="true">
+      <p class="cap"><span>{usd((CAP / 100) * WEEK_USD)}</span></p>
+      {
+        windows.map((demand, i) => (
+          <div
+            class="window"
+            data-step={i}
+            style={`--demand:${demand.toFixed(4)};--i:${i}`}
+          >
+            <i class="used" />
+            <i class="metered" />
+          </div>
+        ))
+      }
+    </div>
+  </Scrubber>
+  <ol class="weekdays" role="list" aria-hidden="true">
+    {
+      ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
+        <li>{day}</li>
+      ))
+    }
+  </ol>
+
+  <p class="name" data-heading>The week’s $6,000 allowance</p>
+  <div class="allowance" aria-hidden="true">
+    {
+      Array.from({ length: LINES }, (_, i) => (
+        <i style={`--i:${i}`} data-spent={i < spent} />
+      ))
+    }
+  </div>
+  <dl>
+    <div class="used"><dt>Used</dt><dd>{usd(used)}</dd></div>
+    <div class="expires">
+      <dt data-rest>Expires</dt><dd>{usd(expires)}</dd>
+    </div>
+    <div class="metered">
+      <dt>Billed as API</dt><dd>{usd(metered)}</dd>
+    </div>
+  </dl>
+  <p class="verdict" aria-live="polite">{VERDICT[START][0]}</p>
+
+  <figcaption>
+    One week of a $200 plan. Above, each line is a 5-hour window, capped at
+    $150. Below, each line is $100. Dollars are API-equivalent, from Theo’s
+    estimate of $6,000 a week at 2x. The usage patterns and cap height are
+    modeled.
+  </figcaption>
+</figure>
+
+<style>
+  figure {
+    container-type: inline-size;
+    font-size: var(--text-meta);
+    line-height: 1.5;
+    --line: 4px;
+    --gutter: 2.4rem; /* Room for the cap’s label. */
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+  fieldset {
+    display: flex;
+    margin-left: -0.65rem;
+  }
+  fieldset label {
+    display: flex;
+    align-items: center;
+    min-height: 1.75rem;
+    padding-inline: 0.65rem;
+    border-radius: 1rem;
+    color: var(--color-foreground-dim);
+    cursor: pointer;
+    transition:
+      color 160ms ease-out,
+      background-color 160ms ease-out;
+  }
+  fieldset label:hover {
+    color: var(--color-foreground);
+  }
+  fieldset label:has(:checked) {
+    background: var(--color-border);
+    color: var(--color-foreground);
+  }
+  fieldset label:has(:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  fieldset input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .week {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    height: 10rem;
+    margin: 1rem var(--gutter) 0 0;
+    border-bottom: 1px solid var(--color-foreground-dim);
+  }
+  .window {
+    position: relative;
+    flex: 0 0 calc(var(--line) * 1.75);
+  }
+  .window i {
+    position: absolute;
+    inset: 0;
+  }
+  /* A window nobody used still passes, so it keeps a tick. */
+  .window::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: calc(50% - 0.5px);
+    width: 1px;
+    height: 0.5rem;
+    background: var(--color-gray);
+  }
+  .window .used {
+    background: var(--color-figure-subscriber);
+    clip-path: inset(calc((1 - min(var(--demand), var(--cap))) * 100%) 0 0 0);
+  }
+  .window .metered {
+    background: var(--color-figure-api);
+    clip-path: inset(
+      calc((1 - var(--demand)) * 100%) 0 calc(var(--cap) * 100% + 2px) 0
+    );
+  }
+  /* Lifting the cap carries it up past the bars, so what it held back turns to use. */
+  .cap {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    translate: 0 calc((1 - var(--cap)) * 100%);
+    border-top: 1px solid var(--color-foreground);
+    color: var(--color-foreground);
+    pointer-events: none;
+  }
+  .cap span {
+    position: absolute;
+    left: 100%;
+    margin-left: 0.4rem;
+    translate: 0 -50%;
+  }
+  .uncapped .cap {
+    opacity: 0;
+  }
+  .weekdays {
+    display: flex;
+    margin: 0 var(--gutter) 0 0;
+    padding: 0.2rem 0 0;
+    list-style: none;
+    color: var(--color-foreground-dim);
+  }
+  .weekdays li {
+    flex: 1;
+    margin: 0;
+  }
+
+  .name {
+    margin-top: 1.25rem;
+    color: var(--color-foreground);
+    font-weight: 500;
+  }
+  .allowance {
+    display: flex;
+    justify-content: space-between;
+    height: 1.75rem;
+    margin-top: 0.4rem;
+  }
+  .allowance i {
+    flex: 0 0 var(--line);
+    background: var(--color-figure-unused);
+    scale: calc(1px / var(--line)) 1;
+    transform-origin: left; /* Keeps thin lines on whole pixels. */
+  }
+  .allowance i[data-spent="true"] {
+    background: var(--color-figure-subscriber);
+    scale: 1;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    margin-top: 0.75rem;
+  }
+  dl > div {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+  }
+  dl > div::before {
+    content: "";
+    align-self: center;
+    width: 4px;
+    height: 0.75rem;
+  }
+  dl .used::before {
+    background: var(--color-figure-subscriber);
+  }
+  dl .expires::before {
+    width: 1px;
+    background: var(--color-figure-unused);
+  }
+  dl .metered::before {
+    background: var(--color-figure-api);
+  }
+  dd {
+    color: var(--color-foreground);
+  }
+  .verdict {
+    margin-top: 0.75rem;
+    color: var(--color-foreground);
+  }
+  figcaption {
+    margin-top: 0.5rem;
+    color: var(--color-foreground-dim);
+    text-wrap: pretty;
+  }
+
+  @container (width < 30rem) {
+    .week,
+    .allowance {
+      --line: 3px;
+    }
+    .verdict {
+      min-height: 3em;
+    }
+    fieldset {
+      margin-left: -0.5rem;
+    }
+    fieldset label {
+      padding-inline: 0.5rem;
+    }
+    .controls {
+      column-gap: 0.25rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .window i {
+      transition: clip-path 560ms var(--ease) calc(var(--i) * 6ms);
+    }
+    .cap {
+      transition:
+        translate 560ms var(--ease),
+        opacity 300ms ease-out;
+    }
+    .allowance i {
+      transition:
+        scale 240ms var(--ease),
+        background-color 160ms ease-out;
+      transition-delay: calc(var(--i) * 5ms);
+    }
+    .scrubbing .allowance i {
+      transition-delay: 0ms;
+    }
+  }
+  @media (forced-colors: active) {
+    i,
+    dl > div::before {
+      forced-color-adjust: none;
+    }
+  }
+  @media (scripting: none) {
+    .controls {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { roller } from "./lib/roll";
+  import { mount } from "./lib/stage";
+  import {
+    CAP,
+    DEMAND,
+    VERDICT,
+    WEEK_USD,
+    outcome,
+    type Who,
+  } from "./data/usage";
+
+  const DAYS = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+  ];
+  const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
+  const dollars = (percent: number) => Math.round((percent / 100) * WEEK_USD);
+
+  /** When a 5-hour window ends. The last one runs past the week, so it stops at midnight. */
+  const endOf = (i: number) => {
+    const at = Math.min((i + 1) * 5, 168);
+    const hour = at % 24;
+    if (!hour) return `${DAYS[at / 24 - 1]}, midnight`;
+    const clock =
+      hour === 12 ? "noon" : `${hour % 12}${hour < 12 ? "am" : "pm"}`;
+    return `${DAYS[Math.floor(at / 24)]}, ${clock}`;
+  };
+
+  mount("[data-breakage]", (root) => {
+    const top = Number(root.dataset.top);
+    const cap = root.querySelector<HTMLInputElement>("[role=switch]")!;
+    const slider = root.querySelector("[type=range]")!;
+    const heading = root.querySelector<HTMLElement>("[data-heading]")!;
+    const title = heading.textContent;
+    const rest = root.querySelector<HTMLElement>("[data-rest]")!;
+    const verdict = root.querySelector<HTMLElement>(".verdict")!;
+    const windows = root.querySelectorAll<HTMLElement>(".window");
+    const lines = root.querySelectorAll<HTMLElement>(".allowance i");
+    const checked = () =>
+      root.querySelector<HTMLInputElement>("[type=radio]:checked")!
+        .value as Who;
+
+    const start = outcome(checked(), cap.checked);
+    const [used, left, metered] = [...root.querySelectorAll("dd")].map(
+      (dd, i) => roller(dd, usd, [start.used, start.expires, start.metered][i]),
+    );
+    let step: number | null = null;
+
+    /** The totals so far, or for the whole week when nobody is scrubbing. */
+    const total = () => {
+      const now = outcome(checked(), cap.checked);
+      if (step === null) return now;
+      let through = 0;
+      let over = 0;
+      for (const v of DEMAND[checked()].slice(0, step + 1)) {
+        const fits = cap.checked ? Math.min(v, CAP) : v;
+        through += fits;
+        over += v - fits;
+      }
+      const spent = dollars(through);
+      return { used: spent, expires: WEEK_USD - spent, metered: dollars(over) };
+    };
+
+    const tally = () => {
+      const now = total();
+      used(now.used);
+      left(now.expires);
+      metered(now.metered);
+      const spent = Math.round((now.used / WEEK_USD) * lines.length);
+      lines.forEach((el, i) => (el.dataset.spent = String(i < spent)));
+      root.classList.toggle("scrubbing", step !== null);
+      heading.textContent = step === null ? title : `Through ${endOf(step)}`;
+      rest.textContent = step === null ? "Expires" : "Left";
+      if (step !== null)
+        slider.ariaValueText = `Through ${endOf(step)}: ${usd(now.used)} used, ${usd(now.expires)} left, ${usd(now.metered)} billed as API`;
+    };
+
+    const update = () => {
+      const who = checked();
+      DEMAND[who].forEach((v, i) =>
+        windows[i].style.setProperty("--demand", (v / top).toFixed(4)),
+      );
+      root.style.setProperty("--cap", String(cap.checked ? CAP / top : 1.1));
+      root.classList.toggle("uncapped", !cap.checked);
+      verdict.textContent = VERDICT[who][cap.checked ? 0 : 1];
+      tally();
+    };
+    root.addEventListener("change", update);
+    root.addEventListener("scrub", (e) => {
+      step = (e as CustomEvent<number | null>).detail;
+      tally();
+    });
+    // The browser can restore a different choice when the reader comes back.
+    update();
+  });
+</script>

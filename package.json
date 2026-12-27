@@ -6,23 +6,26 @@
   "scripts": {
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build && pnpm run check:site",
-    "check:site": "node scripts/site-contract.mjs",
+    "check:site": "node scripts/site-contract.ts",
     "typecheck": "ASTRO_TELEMETRY_DISABLED=1 astro check --minimumFailingSeverity warning",
     "lint": "eslint . --cache --max-warnings 0",
     "lint:fix": "eslint . --fix --cache",
-    "a11y": "node scripts/a11y.mjs",
+    "cards": "node scripts/render-cards.ts",
+    "a11y": "node scripts/a11y.ts",
     "format": "oxfmt --check . && prettier --check \"src/**/*.{astro,mdx}\"",
     "format:fix": "oxfmt --write . && prettier --write \"src/**/*.{astro,mdx}\"",
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
     "astro": "ASTRO_TELEMETRY_DISABLED=1 astro"
   },
   "dependencies": {
-    "@astrojs/mdx": "^7.0.0",
+    "@astrojs/markdown-satteri": "^0.4.8",
+    "@astrojs/mdx": "^8.1.6",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.3",
     "@astrojs/vercel": "^11.0.3",
     "@tailwindcss/vite": "^4.2.0",
     "astro": "^7.4.10",
+    "satteri": "^0.11.7",
     "sharp": "^0.35.4",
     "tailwindcss": "^4.2.0"
   },
@@ -44,6 +47,9 @@
     "prettier-plugin-astro": "^0.14.1",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.56.1"
+  },
+  "engines": {
+    "node": "24.x"
   },
   "packageManager": "pnpm@10.30.1",
   "pnpm": {

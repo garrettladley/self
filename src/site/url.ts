@@ -14,3 +14,13 @@ export function getSiteUrl(context: SiteUrlContext): URL {
 export function isVercelPreview(): boolean {
   return process.env.VERCEL_ENV === "preview";
 }
+
+export function canonicalUrl(pathname: string, site: URL): URL {
+  const url = new URL(pathname, site);
+
+  if (url.pathname !== "/") {
+    url.pathname = url.pathname.replace(/\/+$/, "");
+  }
+
+  return url;
+}

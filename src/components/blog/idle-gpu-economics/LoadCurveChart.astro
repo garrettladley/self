@@ -1,0 +1,292 @@
+---
+import "./figures.css";
+import { DAYS, average } from "./data/load";
+import Scrubber from "./controls/Scrubber.astro";
+import Switch from "./controls/Switch.astro";
+
+interface Props {
+  /** What the figure shows, for screen readers and the Markdown version. */
+  alt: string;
+}
+const { alt } = Astro.props;
+
+/** Load at each hour, eased between the two-hour buckets. */
+const hourly = (slots: [number, number][]) =>
+  Array.from({ length: 24 }, (_, hour) => {
+    const at = Math.max(0, Math.min(11, (hour - 0.5) / 2));
+    const from = Math.floor(at);
+    const [a, b] = [slots[from], slots[Math.min(11, from + 1)]];
+    const t = at - from;
+    return [0, 1].map((k) => (a[k] + (b[k] - a[k]) * t) / 100);
+  });
+
+const clock = (hour: number) =>
+  hour === 0
+    ? "Midnight"
+    : hour === 12
+      ? "Noon"
+      : `${hour % 12}${hour < 12 ? "am" : "pm"}`;
+const PARTS = ["Enterprise", "Subscribers", "Idle"];
+const split = ([ent, sub]: [number, number]) => [ent, sub, 100 - ent - sub];
+
+const days = DAYS.map((day) => ({
+  name: day.name,
+  hours: hourly(day.slots),
+  average: split(average(day.slots)),
+}));
+const buckets = DAYS.flatMap((day) =>
+  day.slots.map((slot, i) => ({
+    time: clock(i * 2),
+    at: (i + 0.5) / 12,
+    load: split(slot),
+  })),
+);
+---
+
+<figure
+  data-load-curve
+  data-averages={JSON.stringify(days.map((d) => d.average))}
+  data-buckets={JSON.stringify(buckets)}
+>
+  <p class="sr-only">{alt}</p>
+  <Switch label="Let subscribers fill the gaps" />
+
+  <Scrubber label="Time of day" count={buckets.length}>
+    <p class="ceiling">Fixed capacity</p>
+    <div class="days" data-track aria-hidden="true">
+      {
+        days.map((day, d) => (
+          <div class="hours">
+            {day.hours.map(([ent, sub], h) => (
+              <div
+                class="hour"
+                data-step={d * 12 + Math.floor(h / 2)}
+                style={`--ent:${ent.toFixed(3)};--sub:${sub.toFixed(3)};--i:${d * 24 + h}`}
+              >
+                <i class="enterprise" />
+                <i class="subscribers" />
+                <i class="idle" />
+              </div>
+            ))}
+            <span class="time">Noon</span>
+          </div>
+        ))
+      }
+    </div>
+  </Scrubber>
+
+  <div class="days">
+    {
+      days.map((day) => (
+        <div data-day>
+          <p class="name">{day.name}</p>
+          <dl>
+            {PARTS.map((part, i) => (
+              <div class={part.toLowerCase()}>
+                <dt>{part}</dt>
+                <dd>{day.average[i]}%</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))
+    }
+  </div>
+
+  <figcaption>
+    Each line is one hour of a whole cluster, with each day’s average below. The
+    thin part is capacity nobody used, and it can’t be sold later. Loads are
+    illustrative, in Pacific time.
+  </figcaption>
+</figure>
+
+<style>
+  figure {
+    container-type: inline-size;
+    font-size: var(--text-meta);
+    line-height: 1.5;
+    --stroke: 4px;
+    --off: 1;
+  }
+  figure:has(:global([role="switch"]:not(:checked))) {
+    --off: 0;
+  }
+
+  .ceiling {
+    margin-top: 0.9rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid var(--color-foreground-dim);
+    color: var(--color-foreground-dim);
+  }
+  .days {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .hours {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    height: 14rem;
+    padding-top: 3px;
+    border-bottom: 1px solid var(--color-foreground-dim);
+    margin-bottom: 1.5rem;
+  }
+  .hour {
+    position: relative;
+    flex: 0 0 var(--stroke);
+    --filled: calc(var(--sub) * var(--off));
+  }
+  /* Each part is a full-height line, clipped to its share, so changes never stretch it. */
+  .hour i {
+    position: absolute;
+    inset: 0;
+  }
+  .hour .enterprise {
+    background: var(--color-figure-api);
+    clip-path: inset(calc((1 - var(--ent)) * 100%) 0 0 0);
+  }
+  .hour .subscribers {
+    background: var(--color-figure-subscriber);
+    clip-path: inset(
+      calc((1 - var(--ent) - var(--filled)) * 100%) 0
+        calc(var(--ent) * 100% + 2px) 0
+    );
+  }
+  .hour .idle {
+    left: calc(var(--stroke) / 2 - 1px);
+    width: 1px;
+    background: var(--color-figure-unused);
+    clip-path: inset(0 0 calc((var(--ent) + var(--filled)) * 100% + 2px) 0);
+  }
+  /* Reads noon at rest, and moves to the hour being scrubbed. */
+  .time {
+    --at: 0.5;
+    position: absolute;
+    top: 100%;
+    left: calc(var(--at) * 100%);
+    translate: calc(var(--at) * -100%) 0.2rem;
+    color: var(--color-foreground-dim);
+  }
+  .time.scrubbed {
+    color: var(--color-foreground);
+  }
+
+  .name {
+    margin-top: 0.4rem;
+    color: var(--color-foreground);
+    font-weight: 500;
+  }
+  dl > div {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+  }
+  dl > div::before {
+    content: "";
+    align-self: center;
+    width: var(--stroke);
+    height: 0.75rem;
+  }
+  dl .enterprise::before {
+    background: var(--color-figure-api);
+  }
+  dl .subscribers::before {
+    background: var(--color-figure-subscriber);
+  }
+  dl .idle::before {
+    width: 1px;
+    margin-inline: calc((var(--stroke) - 1px) / 2);
+    background: var(--color-figure-unused);
+  }
+  dd {
+    margin-left: auto;
+    color: var(--color-foreground);
+  }
+  figcaption {
+    margin-top: 1rem;
+    color: var(--color-foreground-dim);
+    text-wrap: pretty;
+  }
+
+  @container (width < 30rem) {
+    .hour,
+    dl {
+      --stroke: 2px;
+    }
+    .days {
+      gap: 0.625rem;
+    }
+    dl {
+      font-size: 0.75rem;
+    }
+    dl > div {
+      gap: 0.3rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hour i {
+      transition: clip-path 560ms cubic-bezier(0.22, 1, 0.36, 1)
+        calc(var(--i) * 5ms);
+    }
+  }
+  @media (forced-colors: active) {
+    i,
+    dl > div::before {
+      forced-color-adjust: none;
+    }
+  }
+</style>
+
+<script>
+  import { roller } from "./lib/roll";
+  import { mount } from "./lib/stage";
+
+  interface Bucket {
+    time: string;
+    /** Where the bucket sits in its day, from 0 to 1. */
+    at: number;
+    load: number[];
+  }
+
+  mount("[data-load-curve]", (root) => {
+    const averages = JSON.parse(root.dataset.averages!) as number[][];
+    const buckets = JSON.parse(root.dataset.buckets!) as Bucket[];
+    const slider = root.querySelector("[type=range]")!;
+    const filled = root.querySelector<HTMLInputElement>("[role=switch]")!;
+    let step: number | null = null;
+
+    const times = root.querySelectorAll<HTMLElement>(".time");
+    const days = [...root.querySelectorAll<HTMLElement>("[data-day]")].map(
+      (el, d) => ({
+        name: el.querySelector(".name")!.textContent,
+        time: times[d],
+        rolls: [...el.querySelectorAll("dd")].map((dd, i) =>
+          roller(dd, (n) => `${n}%`, averages[d][i]),
+        ),
+      }),
+    );
+
+    const update = () => {
+      days.forEach((day, d) => {
+        const bucket =
+          step !== null && Math.floor(step / 12) === d
+            ? buckets[step]
+            : undefined;
+        const [ent, sub, idle] = bucket?.load ?? averages[d];
+        day.time.textContent = bucket?.time ?? "Noon";
+        day.time.style.setProperty("--at", String(bucket?.at ?? 0.5));
+        day.time.classList.toggle("scrubbed", !!bucket);
+        const shown = filled.checked ? [ent, sub, idle] : [ent, 0, sub + idle];
+        shown.forEach((n, i) => day.rolls[i](n));
+        if (bucket)
+          slider.ariaValueText = `${day.name}, ${bucket.time}: enterprise ${shown[0]}%, subscribers ${shown[1]}%, idle ${shown[2]}%`;
+      });
+    };
+    filled.addEventListener("change", update);
+    root.addEventListener("scrub", (e) => {
+      step = (e as CustomEvent<number | null>).detail;
+      update();
+    });
+  });
+</script>

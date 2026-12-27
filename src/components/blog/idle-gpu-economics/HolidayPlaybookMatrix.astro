@@ -1,0 +1,296 @@
+---
+import "./figures.css";
+import { Image } from "astro:assets";
+import grokBot from "./assets/grok-bot.png";
+import { DAYS, OFFERS, START } from "./data/offers";
+import Scrubber from "./controls/Scrubber.astro";
+
+interface Props {
+  /** What the figure shows, for screen readers and the Markdown version. */
+  alt: string;
+}
+const { alt } = Astro.props;
+
+const date = (day: number, month: "short" | "long") =>
+  new Date(START + day * 864e5).toLocaleDateString("en-US", {
+    month,
+    day: "numeric",
+    timeZone: "UTC",
+  });
+const state = ({ bar, dots }: (typeof OFFERS)[number], day: number) => {
+  if (dots.includes(day)) return "reset";
+  return bar && day >= bar[0] && day < bar[1] ? "double" : "usual";
+};
+
+const days = Array.from({ length: DAYS }, (_, day) => ({
+  date: date(day, "long"),
+  running: OFFERS.map((lab) => ({ name: lab.name, state: state(lab, day) }))
+    .filter((lab) => lab.state !== "usual")
+    .map((lab) => `${lab.name} ${lab.state === "double" ? "at 2x" : "resets"}`)
+    .join(", "),
+}));
+const TICKS = [0, 7, 14, 21];
+---
+
+<figure data-playbook data-days={JSON.stringify(days)}>
+  <p class="sr-only">{alt}</p>
+  <ul class="key" role="list">
+    <li><i class="usual"></i>Usual limits</li>
+    <li><i class="double"></i>2x for subscribers</li>
+    <li><i class="reset"></i>One-time reset</li>
+    <li>
+      <i class="double" data-lab="spacexsi"></i>2x to acquire new customers
+    </li>
+  </ul>
+
+  <Scrubber label="Day" count={DAYS}>
+    <div class="row axis" aria-hidden="true">
+      <p class="dates">
+        {
+          TICKS.map((day) => (
+            <span style={`--day:${day}`}>{date(day, "short")}</span>
+          ))
+        }
+        <span class="now"></span>
+      </p>
+    </div>
+    <ul class="labs" role="list">
+      {
+        OFFERS.map((lab) => (
+          <li class="row" data-lab={lab.id}>
+            {lab.id === "spacexsi" ? (
+              <Image
+                class="mark"
+                src={grokBot}
+                alt=""
+                width={64}
+                densities={[2, 3]}
+              />
+            ) : (
+              <canvas class="mark" aria-hidden="true" />
+            )}
+            <p class="who">
+              <span class="name">{lab.name}</span>
+              <span>{lab.goal}</span>
+            </p>
+            <div class="track" data-track aria-hidden="true">
+              {days.map((_, day) => (
+                <i class={state(lab, day)} data-step={day} />
+              ))}
+            </div>
+            <p class="offer">
+              {lab.span}. {lab.move}{" "}
+              <a href={lab.url} target="_blank" rel="noopener noreferrer">
+                {lab.source}
+                <span class="sr-only"> from {lab.name}</span>
+              </a>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </Scrubber>
+
+  <figcaption>
+    Each line is a day, and twice the height is twice the limit. Anthropic’s
+    one-time reset isn’t drawn, because each user chose when to use it, up to
+    December 24.
+  </figcaption>
+</figure>
+
+<style>
+  figure {
+    container-type: inline-size;
+    font-size: var(--text-meta);
+    line-height: 1.5;
+    --unit: 1.125rem;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li + li {
+    margin-top: 0;
+  }
+
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+  }
+  .key li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin: 0;
+    --unit: 0.4rem;
+  }
+  .key .reset {
+    margin-inline: 2px;
+  }
+
+  .row {
+    display: grid;
+    grid-template:
+      "mark who track" auto
+      "mark who offer" auto / 2.75rem 9rem minmax(0, 1fr);
+    column-gap: 0.9rem;
+  }
+  .labs .row {
+    margin: 0;
+    padding-block: 1.1rem 1.25rem;
+    border-top: 1px solid var(--color-border);
+  }
+  .mark {
+    grid-area: mark;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  /* The icon file has room for its shadow. Scale the tile up to match the other marks. */
+  .labs img.mark {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    scale: 1.14;
+  }
+  .who {
+    grid-area: who;
+    align-self: start;
+    display: grid;
+    min-height: 2.75rem;
+    align-content: center;
+  }
+  .name {
+    color: var(--color-foreground);
+    font-weight: 500;
+  }
+  .track {
+    grid-area: track;
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    height: 2.75rem;
+  }
+  .offer {
+    grid-area: offer;
+    margin-top: 0.6rem;
+  }
+
+  /* One day. The usual limit is one unit tall and a doubled one is two. */
+  i {
+    position: relative;
+    flex: none;
+    width: 4px;
+    height: var(--unit);
+    background: var(--color-gray);
+  }
+  .usual {
+    width: 1px;
+    margin-inline: 1.5px;
+  }
+  .double {
+    height: calc(var(--unit) * 2);
+    background: var(--color-figure-subscriber);
+  }
+  .reset {
+    background: var(--color-figure-subscriber);
+  }
+  .reset::before {
+    content: "";
+    position: absolute;
+    bottom: calc(100% + 3px);
+    left: 50%;
+    width: 8px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: inherit;
+    translate: -50% 0;
+  }
+  [data-lab="spacexsi"] .double,
+  .double[data-lab="spacexsi"] {
+    background: var(--color-figure-new-user);
+  }
+
+  .axis {
+    margin-top: 1rem;
+    color: var(--color-foreground-dim);
+  }
+  .dates {
+    grid-area: track;
+    position: relative;
+    height: 1.6rem;
+  }
+  .dates span {
+    position: absolute;
+    left: calc((100% - 4px) * var(--day) / 24);
+    white-space: nowrap;
+    transition: opacity 160ms ease-out;
+  }
+  .dates .now {
+    opacity: 0;
+    color: var(--color-foreground);
+    translate: calc(var(--day, 0) / -24 * 100%) 0;
+  }
+  :global([data-active]) .dates span {
+    opacity: 0;
+  }
+  :global([data-active]) .dates .now {
+    opacity: 1;
+  }
+
+  figcaption {
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-foreground-dim);
+    text-wrap: pretty;
+  }
+
+  @container (width < 30rem) {
+    .row {
+      grid-template:
+        "mark who" auto
+        "track track" auto
+        "offer offer" auto / 2.75rem minmax(0, 1fr);
+    }
+    .track {
+      margin-top: 0.75rem;
+    }
+  }
+  @media (forced-colors: active) {
+    i {
+      forced-color-adjust: none;
+    }
+  }
+</style>
+
+<script>
+  import { drawMark, ready, type Lab } from "./lib/marks";
+  import { createStage, mount } from "./lib/stage";
+
+  mount("[data-playbook]", (root) => {
+    const days = JSON.parse(root.dataset.days!) as {
+      date: string;
+      running: string;
+    }[];
+    const slider = root.querySelector("[type=range]")!;
+    const now = root.querySelector<HTMLElement>(".now")!;
+
+    root.querySelectorAll<HTMLCanvasElement>("canvas").forEach((canvas) => {
+      const lab = canvas.closest<HTMLElement>("[data-lab]")!.dataset.lab as Lab;
+      const stage = createStage(canvas, (ctx, { w, h }) => {
+        drawMark(ctx, lab, w / 2, h / 2, w * 0.92);
+        return false;
+      });
+      void ready().then(stage.wake);
+    });
+
+    root.addEventListener("scrub", (e) => {
+      const step = (e as CustomEvent<number | null>).detail;
+      if (step === null) return;
+      now.textContent = days[step].date;
+      now.style.setProperty("--day", String(step));
+      slider.ariaValueText = `${days[step].date}: ${days[step].running || "no offers running"}`;
+    });
+  });
+</script>

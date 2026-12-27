@@ -22,11 +22,13 @@ import { library } from "../data/library";
         library.map((yearGroup, i) => (
           <section
             class:list={[
-              "grid grid-cols-[2.75rem_1fr] gap-x-[1.5em] sm:grid-cols-[3.5rem_1fr] sm:gap-x-[2em]",
+              "grid items-baseline grid-cols-[2.75rem_1fr] gap-x-[1.5em] sm:grid-cols-[3.5rem_1fr] sm:gap-x-[2em]",
               i > 0 && "mt-[1.9em] border-t border-border pt-[1.9em]",
             ]}
           >
-            <h2 class="text-foreground">{yearGroup.year}</h2>
+            <h2 class="font-mono text-meta text-foreground">
+              {yearGroup.year}
+            </h2>
             <ul class="flex flex-col gap-[0.2em]" role="list">
               {yearGroup.books.map((book) => (
                 <li class="text-foreground-soft">{book.title}</li>

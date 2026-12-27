@@ -3,10 +3,9 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeader from "../components/PageHeader.astro";
 import { projectHref, projects } from "../data/projects";
 import { AUTHOR } from "../consts";
-import { ANALYTICS_EVENTS } from "../analytics";
-import { withOutboundTracking } from "../utils/outbound-url";
-import { getSiteUrl } from "../utils/site-url";
-import { personId } from "../utils/structured-data";
+import { ANALYTICS_EVENTS, withOutboundTracking } from "../analytics";
+import { getSiteUrl } from "../site/url";
+import { personId } from "../site/structured-data";
 
 const site = getSiteUrl({ url: Astro.url, site: Astro.site });
 const projectListId = new URL("/projects#projects", site).href;
@@ -46,10 +45,7 @@ const projectListId = new URL("/projects#projects", site).href;
               )}
               <span class="text-foreground-soft"> — {project.description}</span>
               {project.tools.length > 0 && (
-                <span class="text-foreground-dim">
-                  {" "}
-                  · {project.tools.join(", ")}
-                </span>
+                <span class="meta"> ·&nbsp;{project.tools.join(", ")}</span>
               )}
             </li>
           );
