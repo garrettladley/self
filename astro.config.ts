@@ -16,10 +16,12 @@ import { resolveSiteOrigin } from "./src/site/origin.ts";
 const blogDirectory = fileURLToPath(new URL("./src/content/blog", import.meta.url));
 const lastModified = blogLastModified(blogDirectory);
 const siteOrigin = resolveSiteOrigin(process.env);
+const site = new URL(siteOrigin);
 
 // https://astro.build/config
 export default defineConfig({
   site: siteOrigin,
+  server: site.hostname === "localhost" ? { port: Number(site.port || 80) } : {},
   output: "static",
   adapter: vercel(),
   trailingSlash: "never",
@@ -73,6 +75,8 @@ export default defineConfig({
     prefetchAll: true,
   },
   vite: {
+    // Static URLs already include the port when preview starts.
+    preview: { strictPort: true },
     plugins: [tailwindcss()],
   },
 });
