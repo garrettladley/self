@@ -26,7 +26,7 @@
     "@tailwindcss/vite": "^4.2.0",
     "astro": "^7.4.10",
     "satteri": "^0.11.7",
-    "sharp": "^0.35.4",
+    "sharp": "^0.35.5",
     "tailwindcss": "^4.2.0"
   },
   "devDependencies": {
