@@ -1,0 +1,9 @@
+name: self
+services:
+  # Run `docker compose up -d --wait`, then `pnpm trace:verify` for a cold build and its trace link.
+  # Jaeger keeps traces in memory until `docker compose down`.
+  jaeger:
+    image: cr.jaegertracing.io/jaegertracing/jaeger:2.23.0
+    ports:
+      - "127.0.0.1:14318:4318"
+      - "127.0.0.1:26686:16686"

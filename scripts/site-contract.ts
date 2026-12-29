@@ -1,6 +1,8 @@
+import { SpanStatusCode } from "@opentelemetry/api";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { extname, join, relative, resolve } from "node:path";
 import process from "node:process";
+import { traceOperation } from "../src/tracing.ts";
 import { resolveSiteOrigin } from "../src/site/origin.ts";
 
 const outputDirectory = resolve(process.env.SITE_OUTPUT_DIR ?? "dist");
@@ -478,20 +480,32 @@ function checkLlms(hasBlogRoute: boolean) {
   }
 }
 
-const routes = htmlRoutes();
-if (routes.length === 0) {
-  fail(`no generated HTML files found in ${outputDirectory}`);
+function check<T>(name: string, run: () => T) {
+  return traceOperation(name, {}, async (span) => {
+    const before = failures.length;
+    const result = run();
+    const issues = failures.length - before;
+    span.setAttribute("site.issues", issues);
+    if (issues) span.setStatus({ code: SpanStatusCode.ERROR });
+    return result;
+  });
 }
 
-checkHtmlDocuments(routes);
-checkStructuredData(routes);
-const sitemapRoutes = checkSitemap(routes);
-checkRobots();
-checkRss();
+const routes = await check("contract.routes", () => {
+  const pages = htmlRoutes();
+  if (!pages.length) fail(`no generated HTML files found in ${outputDirectory}`);
+  return pages;
+});
+
+await check("contract.html", () => checkHtmlDocuments(routes));
+await check("contract.structured_data", () => checkStructuredData(routes));
+const sitemapRoutes = await check("contract.sitemap", () => checkSitemap(routes));
+await check("contract.robots", checkRobots);
+await check("contract.rss", checkRss);
 const hasBlogRoute = sitemapRoutes.some((route) => route === "/blog" || route.startsWith("/blog/"));
-checkLlms(hasBlogRoute);
-checkPostMarkdown(routes);
-checkBlogRedirect(hasBlogRoute);
+await check("contract.llms", () => checkLlms(hasBlogRoute));
+await check("contract.markdown", () => checkPostMarkdown(routes));
+await check("contract.redirect", () => checkBlogRedirect(hasBlogRoute));
 
 if (failures.length > 0) {
   console.error(`site contract failed with ${failures.length} issue(s):`);
