@@ -1,9 +1,9 @@
-import { defineCollection } from "astro:content";
+import { defineCollection, reference } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { blogPostId } from "./data/blog-files";
+import { blogPostId, blogSlugs } from "./data/blog-files";
 
 const BLOG = "./src/content/blog";
 
@@ -21,6 +21,15 @@ const blog = defineCollection({
       updatedDate: z.coerce.date().optional(),
       tags: z.array(z.string()).default([]),
       draft: z.boolean().default(false),
+      /** Slugs of posts to suggest at the end. `reference` alone only logs a missing one. */
+      readNext: z
+        .array(
+          reference("blog").refine(
+            ({ id }) => blogSlugs(BLOG).has(id),
+            "No blog post has this slug",
+          ),
+        )
+        .default([]),
       /** Required: the still and looping video shown in the list of posts and in link previews. */
       card: z.object({
         image: image(),

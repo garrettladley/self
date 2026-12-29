@@ -1,15 +1,89 @@
-type ProjectBase = {
-  name: string;
-  description: string;
-  tools: string[];
-};
+import { SOCIAL_PROFILES } from "../consts";
 
-export type Project = ProjectBase &
-  (
-    | { visibility: "private" }
-    | { visibility: "closed-source"; url: string }
-    | { visibility: "open-source"; repo: string }
-  );
+type ProjectEntry = {
+  description: string;
+  /** A shorter description for the home page, where the name is already in view. */
+  summary?: string;
+  tools: string[];
+} & (
+  | { visibility: "private" }
+  | { visibility: "closed-source"; url: string }
+  /** Lives on GitHub under its slug. */
+  | { visibility: "open-source" }
+);
+
+/**
+ * Every project by slug, newest first. The slug is the name shown on the site
+ * and, for open-source projects, the GitHub repo.
+ */
+const catalog = {
+  isthetdown: {
+    visibility: "closed-source",
+    url: "https://isthetdown.com",
+    description: "Unofficial T status page",
+    summary: "status page for the T",
+    tools: ["TypeScript"],
+  },
+  ku: {
+    visibility: "open-source",
+    description: "A Sudoku engine and TUI",
+    summary: "Sudoku engine & TUI",
+    tools: ["Rust"],
+  },
+  skiplist: {
+    visibility: "open-source",
+    description: "An implementation of a skiplist",
+    summary: "ordered map",
+    tools: ["Go"],
+  },
+  "pkgsite-mcp": {
+    visibility: "open-source",
+    description: "MCP server for pkg.go.dev",
+    summary: "Go docs for agents",
+    tools: ["Go"],
+  },
+  intern: {
+    visibility: "private",
+    description: "Sandboxed background agents running your infrastructure",
+    tools: ["Go"],
+  },
+  thoop: {
+    visibility: "open-source",
+    description: "Local-first TUI & MCP for your WHOOP data",
+    summary: "WHOOP TUI & MCP",
+    tools: ["Go"],
+  },
+  peli: {
+    visibility: "open-source",
+    description: "Beli-style restaurant ranking TUI",
+    tools: ["Go"],
+  },
+  smerkle: {
+    visibility: "open-source",
+    description: "Exploring merkle trees",
+    tools: ["Go"],
+  },
+  strumbra: {
+    visibility: "open-source",
+    description: "Umbra strings",
+    tools: ["Go"],
+  },
+  repo_reaper: {
+    visibility: "open-source",
+    description: "Fast, formally verified code search",
+    summary: "formally verified code search",
+    tools: ["Rust"],
+  },
+} satisfies Record<string, ProjectEntry>;
+
+export type ProjectSlug = keyof typeof catalog;
+export type Project = ProjectEntry & { slug: ProjectSlug };
+
+function getProject(slug: ProjectSlug): Project {
+  return { slug, ...catalog[slug] };
+}
+
+export const projects: Project[] = (Object.keys(catalog) as ProjectSlug[]).map(getProject);
 
 export function projectHref(project: Project): string | undefined {
   switch (project.visibility) {
@@ -18,81 +92,23 @@ export function projectHref(project: Project): string | undefined {
     case "closed-source":
       return project.url;
     case "open-source":
-      return project.repo;
+      return `${SOCIAL_PROFILES.github.url}/${project.slug}`;
     default:
       return project satisfies never;
   }
 }
 
-// ordered reverse chronologically
-export const projects: Project[] = [
-  {
-    name: "isthetdown",
-    visibility: "closed-source",
-    url: "https://isthetdown.com",
-    description: "Unofficial T status page",
-    tools: ["TypeScript"],
-  },
-  {
-    name: "ku",
-    visibility: "open-source",
-    repo: "https://github.com/garrettladley/ku",
-    description: "A Sudoku engine and TUI",
-    tools: ["Rust"],
-  },
-  {
-    name: "skiplist",
-    visibility: "open-source",
-    repo: "https://github.com/garrettladley/skiplist",
-    description: "An implementation of a skiplist",
-    tools: ["Go"],
-  },
-  {
-    name: "pkgsite-mcp",
-    visibility: "open-source",
-    repo: "https://github.com/garrettladley/pkgsite-mcp",
-    description: "MCP server for pkg.go.dev",
-    tools: ["Go"],
-  },
-  {
-    name: "intern",
-    visibility: "private",
-    description: "Sandboxed background agents running your infrastructure",
-    tools: ["Go"],
-  },
-  {
-    name: "thoop",
-    visibility: "open-source",
-    repo: "https://github.com/garrettladley/thoop",
-    description: "Local-first TUI & MCP for your WHOOP data",
-    tools: ["Go"],
-  },
-  {
-    name: "peli",
-    visibility: "open-source",
-    repo: "https://github.com/garrettladley/peli",
-    description: "Beli-style restaurant ranking TUI",
-    tools: ["Go"],
-  },
-  {
-    name: "smerkle",
-    visibility: "open-source",
-    repo: "https://github.com/garrettladley/smerkle",
-    description: "Exploring merkle trees",
-    tools: ["Go"],
-  },
-  {
-    name: "strumbra",
-    visibility: "open-source",
-    repo: "https://github.com/garrettladley/strumbra",
-    description: "Umbra strings",
-    tools: ["Go"],
-  },
-  {
-    name: "repo_reaper",
-    visibility: "open-source",
-    repo: "https://github.com/garrettladley/repo_reaper",
-    description: "Information retrieval CLI for code search",
-    tools: ["Rust"],
-  },
-];
+/**
+ * The projects to show on the home page: the given slugs, in the given order, or
+ * else the `count` newest that have something to link to.
+ */
+export function highlightedProjects({
+  slugs,
+  count,
+}: {
+  slugs?: readonly [ProjectSlug, ...ProjectSlug[]];
+  count: number;
+}): Project[] {
+  if (slugs) return slugs.map(getProject);
+  return projects.filter((project) => projectHref(project)).slice(0, count);
+}

@@ -4,7 +4,6 @@ export const PERSON = {
   company: "Klaviyo",
   location: "Boston, MA",
   bio: "I work on products and distributed systems.",
-  aside: "Massive Gopher.",
   description:
     "Software engineer specializing in Go and Rust, passionate about building products, backend development, and distributed systems.",
   knowsAbout: [
@@ -35,18 +34,23 @@ export const AUTHOR = PERSON.name;
 export const ROLE_AND_COMPANY = `${PERSON.role} at ${PERSON.company}`;
 export const SITE_DESCRIPTION = `${ROLE_AND_COMPANY} in ${PERSON.location}, building products, distributed systems, and developer tools in Go and Rust.`;
 
+/** This site's own source, where every post's edits are public. */
+export const REPOSITORY_URL = "https://github.com/garrettladley/self";
+
 export const SOCIAL_PROFILES = {
-  github: {
-    label: "GitHub",
-    url: "https://github.com/garrettladley",
-  },
   x: {
     label: "X",
     url: "https://x.com/garrettladley",
     handle: "@garrettladley",
   },
+  github: {
+    label: "GitHub",
+    url: "https://github.com/garrettladley",
+    handle: "@garrettladley",
+  },
   linkedin: {
     label: "LinkedIn",
     url: "https://www.linkedin.com/in/garrettladley",
+    handle: "@garrettladley",
   },
 } as const;

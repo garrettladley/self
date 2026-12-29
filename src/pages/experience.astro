@@ -1,9 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeader from "../components/PageHeader.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Job from "../components/Job.astro";
 import { AUTHOR, PERSON, ROLE_AND_COMPANY } from "../consts";
 import { experience } from "../data/experience";
-import { ANALYTICS_EVENTS } from "../analytics";
 ---
 
 <BaseLayout
@@ -11,34 +11,14 @@ import { ANALYTICS_EVENTS } from "../analytics";
   description={`${AUTHOR} is a ${ROLE_AND_COMPANY} in ${PERSON.location}, and was previously a Member of Technical Staff at Agency AI, acquired by Klaviyo in 2026.`}
 >
   <main class="doc flow">
-    <PageHeader title="Experience" />
+    <Breadcrumbs current="Experience" />
 
-    <ol class="space-y-section" role="list">
+    <ol class="space-y-[1.2em]" role="list">
       {
-        experience.map((entry) => (
+        experience.map((job) => (
           <li>
-            <p>
-              {entry.role} <span class="text-foreground-dim">·</span>{" "}
-              {entry.company}
-            </p>
-            <p class="meta">
-              {entry.period}
-              {entry.location && ` · ${entry.location}`}
-            </p>
-            {entry.note && (
-              <p class="mt-[0.7em] text-foreground-soft">
-                {entry.note.text}{" "}
-                <a
-                  class="link"
-                  href={entry.note.href}
-                  target="_blank"
-                  rel="noopener"
-                  data-analytics-event={ANALYTICS_EVENTS.experienceLinkClicked}
-                >
-                  {entry.note.linkLabel}
-                </a>
-              </p>
-            )}
+            <Job job={job} />
+            {job.location && <p class="text-foreground-dim">{job.location}</p>}
           </li>
         ))
       }

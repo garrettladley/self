@@ -12,7 +12,7 @@ function generateLlmsTxt(posts: BlogPost[], site: URL): string {
   const projectLines = projects
     .map((p) => {
       const href = projectHref(p);
-      const prefix = href ? `[${p.name}](${href})` : `${p.name} (private)`;
+      const prefix = href ? `[${p.slug}](${href})` : `${p.slug} (private)`;
       return `- ${prefix}: ${p.description} (${p.tools.join(", ")})`;
     })
     .join("\n");
@@ -24,9 +24,7 @@ function generateLlmsTxt(posts: BlogPost[], site: URL): string {
   const experienceLines = experience
     .map((entry) => {
       const location = entry.location ? `; ${entry.location}` : "";
-      const note = entry.note
-        ? `: ${entry.note.text} [${entry.note.linkLabel}](${entry.note.href})`
-        : "";
+      const note = entry.note ? `: [${entry.note.text}](${entry.note.href})` : "";
       return `- ${entry.role} at ${entry.company} (${entry.period}${location})${note}`;
     })
     .join("\n");

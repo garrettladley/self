@@ -12,6 +12,7 @@ export const library: LibraryYear[] = [
   {
     year: 2026,
     books: [
+      { title: "High Output Management" },
       { title: "The Score Takes Care of Itself" },
       { title: "The Little Prince" },
       { title: "Turn the Ship Around!" },

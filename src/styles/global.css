@@ -2,8 +2,8 @@
 @import "./theme.css";
 @import "./prose.css" layer(components);
 
-/* Geist Sans and Geist Mono: variable, latin subset. We set 400 for text and 500
-   for headings and emphasis. No italics: the site never sets italic type. */
+/* Geist Sans and Geist Mono: variable, latin subset. We set 400 for text, 500
+   for emphasis in articles, and 600 for every heading. No italics: the site never sets italic type. */
 @font-face {
   font-family: "Geist";
   font-style: normal;
@@ -81,10 +81,16 @@
     padding: var(--doc-pad-top) var(--doc-pad-inline) var(--doc-pad-bottom);
   }
 
-  /* Vertical rhythm: blocks breathe. The masthead (PageHeader) carries the same
-     bottom margin so the gap to the page body is identical everywhere. */
+  /* Vertical rhythm: blocks breathe. */
   .flow > * + * {
     margin-top: var(--spacing-section);
+  }
+
+  /* The name at the top of every page. It has the same box and look everywhere, and
+     its own layer in page transitions, so the page changes around it. */
+  .site-name {
+    @apply inline-block font-semibold;
+    view-transition-name: site-name;
   }
 
   /* Small metadata: dates, years, tags. */
@@ -111,4 +117,35 @@
   .link-quiet:hover {
     @apply text-accent underline;
   }
+
+  /* A short note opened by the button before it. Styled only while open, so browsers
+     without popovers show it as plain text. */
+  .tooltip:popover-open {
+    @apply w-fit border border-border bg-surface px-[0.625em] py-[0.25em] text-note text-foreground;
+    border-radius: 0.375rem;
+
+    /* Just above the button. */
+    @supports (position-area: block-start) {
+      inset: auto;
+      margin-block: 0.25rem;
+      position-area: block-start span-inline-end;
+      position-try-fallbacks: flip-block;
+    }
+
+    /* Without anchor positioning, near the bottom of the screen. */
+    @supports not (position-area: block-start) {
+      inset: auto 0 1.5rem;
+      margin-inline: auto;
+    }
+  }
+}
+
+/* Hold the name still: no fading into itself, and no sliding down from where it was
+   on a scrolled page. */
+::view-transition-group(site-name),
+::view-transition-new(site-name) {
+  animation: none;
+}
+::view-transition-old(site-name) {
+  display: none;
 }
