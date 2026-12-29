@@ -3,10 +3,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeader from "../components/PageHeader.astro";
 import { PERSON, ROLE_AND_COMPANY, SOCIAL_PROFILES } from "../consts";
 import { getBlogPosts } from "../data/blog";
-import { ANALYTICS_EVENTS, withOutboundTracking } from "../analytics";
-import { getSiteUrl } from "../site/url";
+import { ANALYTICS_EVENTS } from "../analytics";
 
-const site = getSiteUrl({ url: Astro.url, site: Astro.site });
 const posts = await getBlogPosts();
 
 const nav = [
@@ -54,7 +52,7 @@ const elsewhere = Object.values(SOCIAL_PROFILES);
         elsewhere.map((e) => (
           <a
             class="link-quiet"
-            href={withOutboundTracking(e.url, "homepage", site)}
+            href={e.url}
             target="_blank"
             rel="noreferrer"
             data-analytics-event={ANALYTICS_EVENTS.externalLinkClicked}

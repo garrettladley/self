@@ -4,7 +4,6 @@ import { library } from "../data/library";
 import { experience } from "../data/experience";
 import { AUTHOR, SITE_DESCRIPTION, SOCIAL_PROFILES } from "../consts";
 import { getBlogPosts, type BlogPost } from "../data/blog";
-import { withOutboundTracking } from "../analytics";
 import { getSiteUrl } from "../site/url";
 
 function generateLlmsTxt(posts: BlogPost[], site: URL): string {
@@ -13,9 +12,7 @@ function generateLlmsTxt(posts: BlogPost[], site: URL): string {
   const projectLines = projects
     .map((p) => {
       const href = projectHref(p);
-      const prefix = href
-        ? `[${p.name}](${withOutboundTracking(href, "llms", site)})`
-        : `${p.name} (private)`;
+      const prefix = href ? `[${p.name}](${href})` : `${p.name} (private)`;
       return `- ${prefix}: ${p.description} (${p.tools.join(", ")})`;
     })
     .join("\n");
@@ -27,8 +24,9 @@ function generateLlmsTxt(posts: BlogPost[], site: URL): string {
   const experienceLines = experience
     .map((entry) => {
       const location = entry.location ? `; ${entry.location}` : "";
-      const noteLink = entry.note ? withOutboundTracking(entry.note.href, "llms", site) : "";
-      const note = entry.note ? `: ${entry.note.text} [${entry.note.linkLabel}](${noteLink})` : "";
+      const note = entry.note
+        ? `: ${entry.note.text} [${entry.note.linkLabel}](${entry.note.href})`
+        : "";
       return `- ${entry.role} at ${entry.company} (${entry.period}${location})${note}`;
     })
     .join("\n");
@@ -68,9 +66,9 @@ ${SITE_DESCRIPTION}
 ## Links
 
 - Website: ${site.origin}
-- GitHub: ${withOutboundTracking(SOCIAL_PROFILES.github.url, "llms", site)}
-- LinkedIn: ${withOutboundTracking(SOCIAL_PROFILES.linkedin.url, "llms", site)}
-- X: ${withOutboundTracking(SOCIAL_PROFILES.x.url, "llms", site)}
+- GitHub: ${SOCIAL_PROFILES.github.url}
+- LinkedIn: ${SOCIAL_PROFILES.linkedin.url}
+- X: ${SOCIAL_PROFILES.x.url}
 
 ## Pages
 
