@@ -3,7 +3,7 @@ import { extname, join, relative, resolve } from "node:path";
 import process from "node:process";
 
 import AxeBuilder from "@axe-core/playwright";
-import { chromium } from "playwright";
+import { chromium, type BrowserContext } from "playwright";
 
 const baseURL = process.env.A11Y_BASE_URL ?? "http://localhost:4321";
 const outputDirectory = resolve(process.env.SITE_OUTPUT_DIR ?? "dist");
@@ -87,52 +87,44 @@ const viewports = [
   { name: "mobile", width: 375, height: 812 },
 ];
 const browser = await chromium.launch({ headless: true });
-let failed = false;
+
+async function audit(context: BrowserContext, viewport: string, route: string) {
+  const page = await context.newPage();
+  const response = await page.goto(new URL(route, baseURL).href, { waitUntil: "networkidle" });
+
+  if (!response?.ok()) {
+    return {
+      failed: true,
+      lines: [`${viewport} ${route}: returned ${response?.status() ?? "no response"}`],
+    };
+  }
+
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  await page.close();
+
+  if (violations.length === 0) {
+    return { failed: false, lines: [`${viewport} ${route}: no accessibility violations`] };
+  }
+  return {
+    failed: true,
+    lines: [
+      `${viewport} ${route}: ${violations.length} accessibility violations`,
+      ...violations.map((violation) => `  ${violation.id}: ${violation.help}`),
+    ],
+  };
+}
 
 try {
-  for (const viewport of viewports) {
-    const context = await browser.newContext({
-      viewport: { width: viewport.width, height: viewport.height },
-    });
+  for (const { name, width, height } of viewports) {
+    const context = await browser.newContext({ viewport: { width, height } });
+    const reports = await Promise.all(routes.map((route) => audit(context, name, route)));
+    await context.close();
 
-    try {
-      for (const route of routes) {
-        const page = await context.newPage();
-        const url = new URL(route, baseURL);
-        const response = await page.goto(url.href, {
-          waitUntil: "networkidle",
-        });
-
-        if (!response?.ok()) {
-          console.error(
-            `${viewport.name} ${route}: returned ${response?.status() ?? "no response"}`,
-          );
-          failed = true;
-          await page.close();
-          continue;
-        }
-
-        const results = await new AxeBuilder({ page }).analyze();
-        if (results.violations.length > 0) {
-          console.error(
-            `${viewport.name} ${route}: ${results.violations.length} accessibility violations`,
-          );
-          for (const violation of results.violations) {
-            console.error(`  ${violation.id}: ${violation.help}`);
-          }
-          failed = true;
-        } else {
-          console.log(`${viewport.name} ${route}: no accessibility violations`);
-        }
-
-        await page.close();
-      }
-    } finally {
-      await context.close();
+    for (const { failed, lines } of reports) {
+      if (failed) process.exitCode = 1;
+      for (const line of lines) (failed ? console.error : console.log)(line);
     }
   }
 } finally {
   await browser.close();
 }
-
-if (failed) process.exitCode = 1;

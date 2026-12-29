@@ -17,111 +17,72 @@ env:
   ASTRO_TELEMETRY_DISABLED: "1"
 
 jobs:
-  setup:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
-
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version-file: .tool-versions
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile --strict-peer-dependencies
-
   format:
-    needs: setup
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
-
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version-file: .tool-versions
-          cache: pnpm
+          persist-credentials: false
 
-      - run: pnpm install --frozen-lockfile --strict-peer-dependencies
+      - uses: ./.github/actions/setup
+
       - run: pnpm run format
 
   lint:
-    needs: setup
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
-
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version-file: .tool-versions
-          cache: pnpm
+          persist-credentials: false
 
-      - run: pnpm install --frozen-lockfile --strict-peer-dependencies
+      - uses: ./.github/actions/setup
 
+      # The Tailwind rules read src/styles, so a change there invalidates every file.
       - name: Restore ESLint cache
-        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .eslintcache
-          key: eslint-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'eslint.config.js') }}-${{ github.sha }}
+          key: eslint-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'eslint.config.js', 'src/styles/**') }}-${{ github.sha }}
           restore-keys: |
-            eslint-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'eslint.config.js') }}-
+            eslint-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'eslint.config.js', 'src/styles/**') }}-
 
       - run: pnpm run lint
 
   typecheck:
-    needs: setup
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
-
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version-file: .tool-versions
-          cache: pnpm
+          persist-credentials: false
 
-      - run: pnpm install --frozen-lockfile --strict-peer-dependencies
+      - uses: ./.github/actions/setup
+
       - run: pnpm run typecheck
 
   build:
-    needs: [format, lint, typecheck]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
-
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version-file: .tool-versions
-          cache: pnpm
+          persist-credentials: false
 
-      - run: pnpm install --frozen-lockfile --strict-peer-dependencies
+      - uses: ./.github/actions/setup
+
       - run: pnpm run build
 
+      # Not cached: the headless shell downloads about as fast as a cache restores.
+      # The runner image already has the system libraries, so skip `--with-deps`.
       - name: Install Playwright browser
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec playwright install --only-shell chromium
 
       - name: a11y
         run: |
           pnpm astro preview >/tmp/astro-preview.log 2>&1 &
           preview_pid=$!
           trap 'kill "$preview_pid"' EXIT
-          for attempt in $(seq 1 30); do
-            if curl --fail --silent http://localhost:4321 >/dev/null; then
-              break
-            fi
-            sleep 1
-          done
-          curl --fail --silent http://localhost:4321 >/dev/null
+          curl --fail --silent --output /dev/null --retry 30 --retry-delay 1 --retry-connrefused http://localhost:4321
           pnpm run a11y
