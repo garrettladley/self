@@ -21,7 +21,7 @@ const { current, parents = [], headline = false } = Astro.props;
 const trail = [{ label: AUTHOR, href: "/" }, ...parents];
 ---
 
-<nav aria-label="Breadcrumb">
+<nav class="masthead" aria-label="Breadcrumb">
   <ol class="flex" role="list">
     {
       trail.map(({ label, href }, i) => (

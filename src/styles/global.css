@@ -86,6 +86,13 @@
     margin-top: var(--spacing-section);
   }
 
+  /* The top of every page is as tall as the home page's name and tagline, so the
+     content below starts at the same height everywhere. */
+  .masthead {
+    --masthead-gap: 0.25em;
+    min-height: calc(2lh + var(--masthead-gap));
+  }
+
   /* The name at the top of every page. It has the same box and look everywhere, and
      its own layer in page transitions, so the page changes around it. */
   .site-name {
