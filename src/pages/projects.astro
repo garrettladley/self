@@ -3,7 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeader from "../components/PageHeader.astro";
 import { projectHref, projects } from "../data/projects";
 import { AUTHOR } from "../consts";
-import { ANALYTICS_EVENTS, withOutboundTracking } from "../analytics";
+import { ANALYTICS_EVENTS } from "../analytics";
 import { getSiteUrl } from "../site/url";
 import { personId } from "../site/structured-data";
 
@@ -29,9 +29,9 @@ const projectListId = new URL("/projects#projects", site).href;
               {href ? (
                 <a
                   class="link"
-                  href={withOutboundTracking(href, "projects", site)}
+                  href={href}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener"
                   data-analytics-event={ANALYTICS_EVENTS.projectLinkClicked}
                   data-analytics-project-name={project.name}
                 >
