@@ -1,4 +1,5 @@
 ---
+import { traceOperation } from "../../tracing";
 import { render } from "astro:content";
 import BlogIndex from "../../components/BlogIndex.astro";
 import BlogPost from "../../layouts/BlogPost.astro";
@@ -22,7 +23,9 @@ const { post, posts } = Astro.props as {
   post?: BlogPostEntry;
   posts?: BlogPostEntry[];
 };
-const rendered = post ? await render(post) : undefined;
+const rendered = post
+  ? await traceOperation("blog.render", {}, () => render(post))
+  : undefined;
 ---
 
 {
