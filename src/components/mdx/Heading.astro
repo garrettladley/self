@@ -1,0 +1,20 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"h2">;
+const { id, ...props } = Astro.props;
+// The generated footnote heading is only a label for screen readers.
+const permalink = id && id !== "footnote-label";
+---
+
+<h2 {id} {...props}>
+  {
+    permalink ? (
+      <a href={`#${id}`} class="text-inherit no-underline hover:underline">
+        <slot />
+      </a>
+    ) : (
+      <slot />
+    )
+  }
+</h2>

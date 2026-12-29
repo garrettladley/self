@@ -1,0 +1,16 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"blockquote">;
+const { class: className, ...props } = Astro.props;
+---
+
+<blockquote
+  class:list={[
+    "border-l-2 border-border pl-[1.2em] text-foreground-dim",
+    className,
+  ]}
+  {...props}
+>
+  <slot />
+</blockquote>
