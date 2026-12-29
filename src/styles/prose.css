@@ -87,6 +87,14 @@
   margin: var(--spacing-section) 0;
 }
 
+/* One rule marks the end of the article: above its notes, or above the footer
+   when it has none (see AfterMatter.astro). */
+.prose .footnotes,
+article:not(:has(.footnotes)) + footer {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--spacing-section);
+}
+
 /* Notes are smaller and dimmer than the article, under a heading like the ones
    in the sections after it (see Section.astro). */
 .prose .footnotes {
