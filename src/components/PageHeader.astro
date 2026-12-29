@@ -25,14 +25,13 @@ interface Props {
 const { title, article = false } = Astro.props;
 const isHome = title === undefined;
 
-const wordmark =
-  "block mb-[1.6em] text-wordmark font-medium tracking-[-0.01em] text-foreground";
+const wordmark = "block mb-[1.6em] text-wordmark text-foreground";
 const titleClass = article
-  ? "text-title leading-[1.25] font-medium tracking-[-0.02em] text-balance text-foreground"
+  ? "text-title text-balance text-foreground"
   : "font-normal text-foreground-dim";
 ---
 
-<header class="mb-[2.4em]">
+<header class="mb-section">
   {
     isHome ? (
       <h1 class={wordmark}>{AUTHOR}</h1>
