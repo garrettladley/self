@@ -1,66 +1,152 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeader from "../components/PageHeader.astro";
-import { PERSON, ROLE_AND_COMPANY, SOCIAL_PROFILES } from "../consts";
+import Entry from "../components/Entry.astro";
+import Job from "../components/Job.astro";
+import Section from "../components/Section.astro";
+import { AUTHOR, PERSON, SOCIAL_PROFILES } from "../consts";
 import { getBlogPosts } from "../data/blog";
+import { experience } from "../data/experience";
+import { library } from "../data/library";
+import { highlightedProjects, projectHref, projects } from "../data/projects";
 import { ANALYTICS_EVENTS } from "../analytics";
 
+interface Item {
+  name: string;
+  detail?: string;
+  /** Left out when only the heading should link. */
+  href?: string;
+  /** Attributes for links that leave the site. */
+  external?: Record<string, string>;
+  link?: "row" | "name" | "detail";
+  tooltip?: string;
+}
+
+interface Group {
+  heading: string;
+  /** The section's own page, if it has one. */
+  href?: string;
+  items: Item[];
+  /** Label for the closing link to the section's own page. */
+  more?: string;
+}
+
+const POSTS = 5;
+const PROJECTS = 3;
+const BOOKS = 2;
+
 const posts = await getBlogPosts();
+const highlights = highlightedProjects({
+  slugs: ["ku", "repo_reaper", "thoop"],
+  count: PROJECTS,
+});
+const books = library.flatMap((year) => year.books);
 
-const nav = [
-  { label: "Experience", href: "/experience" },
-  ...(posts.length > 0 ? [{ label: "Writing", href: "/blog" }] : []),
-  { label: "Projects", href: "/projects" },
-  { label: "Library", href: "/library" },
-];
-
-const elsewhere = Object.values(SOCIAL_PROFILES);
+const groups: Group[] = [
+  {
+    heading: "Writing",
+    href: "/blog",
+    items: posts.slice(0, POSTS).map((post) => ({
+      name: post.data.title,
+      href: `/blog/${post.id}`,
+    })),
+    more: "More writing",
+  },
+  {
+    heading: "Projects",
+    href: "/projects",
+    items: highlights.map((project) => {
+      const href = projectHref(project);
+      return {
+        name: project.slug,
+        detail: project.summary ?? project.description,
+        tooltip: project.visibility === "private" ? "Private" : undefined,
+        ...(href && {
+          href,
+          link: "name" as const,
+          external: {
+            rel: "noopener",
+            "data-analytics-event": ANALYTICS_EVENTS.projectLinkClicked,
+            "data-analytics-project-name": project.slug,
+          },
+        }),
+      };
+    }),
+    more: projects.length > highlights.length ? "More projects" : undefined,
+  },
+  {
+    heading: "Library",
+    href: "/library",
+    items: books.slice(0, BOOKS).map(({ title }) => ({ name: title })),
+    more: books.length > BOOKS ? "More books" : undefined,
+  },
+  {
+    heading: "Elsewhere",
+    items: Object.values(SOCIAL_PROFILES).map(({ label, handle, url }) => ({
+      name: label,
+      detail: handle,
+      href: url,
+      link: "detail" as const,
+      external: {
+        rel: "me noopener",
+        "data-analytics-event": ANALYTICS_EVENTS.externalLinkClicked,
+      },
+    })),
+  },
+].filter(({ items }) => items.length > 0);
 ---
 
 <BaseLayout pageType="ProfilePage">
+  {
+    /* Three levels, one type size: semibold headings, regular names, dim details.
+      Years are the only thing set flush right. */
+  }
   <main class="doc flow">
-    <PageHeader>
-      <p class="text-foreground-soft">{ROLE_AND_COMPANY}</p>
-      <p class="text-foreground-dim">{PERSON.location}</p>
-    </PageHeader>
+    <header>
+      <h1 class="mb-[0.25em]"><span class="site-name">{AUTHOR}</span></h1>
+      <p>{PERSON.bio}</p>
+    </header>
 
-    <p class="max-w-[58ch] text-foreground-soft">
-      {PERSON.bio}
-      <br />
-      {PERSON.aside}
-    </p>
-
-    <nav aria-label="Sections">
-      <ul class="flex flex-col gap-[0.35em]">
+    <Section heading="Experience" href="/experience">
+      <ul class="max-sm:space-y-[0.5em]" role="list">
         {
-          nav.map((n) => (
+          experience.map((job) => (
             <li>
-              <a class="link" href={n.href}>
-                {n.label}
-              </a>
+              <Job job={job} />
             </li>
           ))
         }
       </ul>
-    </nav>
+    </Section>
 
-    <nav
-      aria-label="Elsewhere"
-      class="flex flex-wrap gap-x-[1.25em] gap-y-[0.25em]"
-    >
-      {
-        elsewhere.map((e) => (
-          <a
-            class="link-quiet"
-            href={e.url}
-            target="_blank"
-            rel="noopener"
-            data-analytics-event={ANALYTICS_EVENTS.externalLinkClicked}
-          >
-            {e.label}
-          </a>
-        ))
-      }
-    </nav>
+    {
+      groups.map(({ heading, href, items, more }) => (
+        <Section heading={heading} href={href}>
+          <ul class="max-sm:space-y-[0.25em]" role="list">
+            {items.map(({ name, detail, href, external, link, tooltip }) => (
+              <li>
+                <Entry
+                  name={name}
+                  detail={detail}
+                  href={href}
+                  link={link}
+                  tooltip={tooltip}
+                  {...(external && { target: "_blank", ...external })}
+                />
+              </li>
+            ))}
+            {more && (
+              <li>
+                <a
+                  class="text-foreground-dim transition-colors duration-150 hover:text-accent"
+                  href={href}
+                >
+                  {more}
+                </a>
+              </li>
+            )}
+          </ul>
+        </Section>
+      ))
+    }
   </main>
 </BaseLayout>

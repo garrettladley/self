@@ -1,0 +1,25 @@
+---
+/** A semibold heading with its content close beneath it. */
+interface Props {
+  heading: string;
+  /** The section's own page, if it has one. */
+  href?: string;
+}
+
+const { heading, href } = Astro.props;
+---
+
+<section>
+  <h2 class="mb-[0.25em] font-semibold">
+    {
+      href ? (
+        <a class="transition-colors duration-150 hover:text-accent" href={href}>
+          {heading}
+        </a>
+      ) : (
+        heading
+      )
+    }
+  </h2>
+  <slot />
+</section>

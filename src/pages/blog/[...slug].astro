@@ -35,8 +35,7 @@ const rendered = post
     <BlogIndex posts={posts} />
   ) : post && rendered ? (
     <BlogPost
-      {...post.data}
-      slug={post.id}
+      post={post}
       minutesRead={rendered.remarkPluginFrontmatter.minutesRead}
       headings={rendered.headings}
     >

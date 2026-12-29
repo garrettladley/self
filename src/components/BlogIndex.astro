@@ -1,7 +1,7 @@
 ---
 import { AUTHOR } from "../consts";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeader from "./PageHeader.astro";
+import Breadcrumbs from "./Breadcrumbs.astro";
 import PostCard from "./PostCard.astro";
 import FormattedDate from "./FormattedDate.astro";
 import type { BlogPost } from "../data/blog";
@@ -16,7 +16,7 @@ const { posts } = Astro.props;
 
 <BaseLayout title={`Writing - ${AUTHOR}`} description={`Writing by ${AUTHOR}.`}>
   <main class="doc flow">
-    <PageHeader title="Writing" />
+    <Breadcrumbs current="Writing" />
 
     <ul class="flex flex-col gap-[2.8em]" role="list">
       {

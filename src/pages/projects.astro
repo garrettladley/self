@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeader from "../components/PageHeader.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Entry from "../components/Entry.astro";
 import { projectHref, projects } from "../data/projects";
 import { AUTHOR } from "../consts";
 import { ANALYTICS_EVENTS } from "../analytics";
@@ -18,35 +19,30 @@ const projectListId = new URL("/projects#projects", site).href;
   mainEntity={{ "@id": projectListId }}
 >
   <main class="doc flow">
-    <PageHeader title="Projects" />
+    <Breadcrumbs current="Projects" />
 
-    <ul class="space-y-[0.9em]" role="list">
+    <ul class="space-y-[0.75em] sm:space-y-[0.625em]" role="list">
       {
         projects.map((project) => {
           const href = projectHref(project);
           return (
             <li>
-              {href ? (
-                <a
-                  class="link"
-                  href={href}
-                  target="_blank"
-                  rel="noopener"
-                  data-analytics-event={ANALYTICS_EVENTS.projectLinkClicked}
-                  data-analytics-project-name={project.name}
-                >
-                  {project.name}
-                </a>
-              ) : (
-                <span>
-                  {project.name}
-                  <span class="text-foreground-dim"> (private)</span>
-                </span>
-              )}
-              <span class="text-foreground-soft"> — {project.description}</span>
-              {project.tools.length > 0 && (
-                <span class="meta"> ·&nbsp;{project.tools.join(", ")}</span>
-              )}
+              <Entry
+                name={project.slug}
+                detail={project.description}
+                meta={project.tools.join(", ")}
+                tooltip={
+                  project.visibility === "private" ? "Private" : undefined
+                }
+                {...(href && {
+                  href,
+                  link: "name" as const,
+                  target: "_blank",
+                  rel: "noopener",
+                  "data-analytics-event": ANALYTICS_EVENTS.projectLinkClicked,
+                  "data-analytics-project-name": project.slug,
+                })}
+              />
             </li>
           );
         })
@@ -66,10 +62,10 @@ const projectListId = new URL("/projects#projects", site).href;
         position: index + 1,
         item: {
           "@type": "SoftwareSourceCode",
-          name: project.name,
+          name: project.slug,
           description: project.description,
           ...(project.visibility === "open-source" && {
-            codeRepository: project.repo,
+            codeRepository: projectHref(project),
           }),
           ...(project.visibility === "closed-source" && { url: project.url }),
           programmingLanguage: project.tools,

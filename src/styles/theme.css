@@ -22,22 +22,19 @@
     "Geist Mono", "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
     monospace;
 
-  /* The single document measure, centered on every page (see .doc). */
+  /* The single document measure, padding included, centered on every page (see .doc). */
   --container-doc: 42rem;
 
   /* Relative to the local type size, including inside articles. */
-  --spacing-section: 2.4em;
+  --spacing-section: 2em;
 
   /* Type roles carry their default metrics wherever they are used. */
   --text-note: 0.875rem;
   --text-prose: 1.0625rem;
   --text-meta: 0.8125rem;
-  --text-wordmark: 1.125rem;
-  --text-wordmark--font-weight: 500;
-  --text-wordmark--letter-spacing: -0.01em;
   --text-title: 1.5rem;
   --text-title--line-height: 1.25;
-  --text-title--font-weight: 500;
+  --text-title--font-weight: 600;
   --text-title--letter-spacing: -0.02em;
 }
 
@@ -66,9 +63,18 @@
 :root {
   --color-selection: color-mix(in srgb, var(--color-accent) 14%, transparent);
 
-  --doc-pad-inline: clamp(1.5rem, 6vw, 2.5rem);
-  --doc-pad-top: clamp(3.5rem, 14vh, 7rem);
-  --doc-pad-bottom: clamp(3rem, 10vh, 5rem);
+  --doc-pad-inline: clamp(1.25rem, 5vw, 2.5rem);
+  /* Small enough that the home page fits a 14-inch MacBook without scrolling. */
+  --doc-pad-top: clamp(3rem, 7vh, 7rem);
+  --doc-pad-bottom: clamp(2.5rem, 5vh, 5rem);
 
   color-scheme: light;
+}
+
+/* Phones are tall, so a height-based top margin would push content down the screen. */
+@media (width < 40rem) {
+  :root {
+    --doc-pad-top: 4.5rem;
+    --doc-pad-bottom: 4rem;
+  }
 }

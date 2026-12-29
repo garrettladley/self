@@ -6,6 +6,15 @@ export function blogPostId(entry: string): string {
   return entry.replace(/\.mdx$/, "").replace(/^\d{4}-\d{2}-\d{2}-/, "");
 }
 
+/** Every post's slug, drafts included, read from disk so the schema can use it. */
+export function blogSlugs(directory: string): Set<string> {
+  return new Set(
+    readdirSync(directory)
+      .filter((entry) => entry.endsWith(".mdx"))
+      .map(blogPostId),
+  );
+}
+
 /**
  * Last-modified dates keyed by post path. The Astro config can't import
  * astro:content, so this reads the two date fields from frontmatter itself.

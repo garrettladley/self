@@ -3,7 +3,8 @@ import type { MarkdownHeading } from "astro";
 import BaseLayout from "./BaseLayout.astro";
 import type { BlogPost } from "../data/blog";
 import { shareCard } from "../data/cards";
-import PageHeader from "../components/PageHeader.astro";
+import AfterMatter from "../components/AfterMatter.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
 import { AUTHOR } from "../consts";
 import FormattedDate from "../components/FormattedDate.astro";
 import TableOfContents from "../components/TableOfContents.astro";
@@ -12,27 +13,13 @@ import { getSiteUrl, canonicalUrl } from "../site/url";
 import { personId } from "../site/structured-data";
 
 interface Props {
-  slug: string;
-  title: string;
-  description: string;
-  pubDate: Date;
-  updatedDate?: Date;
-  tags: string[];
+  post: BlogPost;
   minutesRead: string;
   headings: MarkdownHeading[];
-  card: BlogPost["data"]["card"];
 }
 
-const {
-  title,
-  description,
-  pubDate,
-  updatedDate,
-  tags,
-  minutesRead,
-  headings,
-  card,
-} = Astro.props;
+const { post, minutesRead, headings } = Astro.props;
+const { title, description, pubDate, updatedDate, tags, card } = post.data;
 
 const site = getSiteUrl({ url: Astro.url, site: Astro.site });
 const canonical = canonicalUrl(Astro.url.pathname, site);
@@ -50,12 +37,19 @@ const share = await shareCard(card);
   <main
     class="doc flow"
     data-analytics-page-view={ANALYTICS_EVENTS.blogPostViewed}
-    data-analytics-slug={Astro.props.slug}
+    data-analytics-slug={post.id}
     data-analytics-title={title}
     data-analytics-tags={JSON.stringify(tags)}
   >
+    <Breadcrumbs
+      parents={[{ label: "Writing", href: "/blog" }]}
+      current={title}
+      headline
+    />
+
     <article class="flow">
-      <PageHeader title={title} article>
+      <header>
+        <h1 class="text-title text-balance">{title}</h1>
         <p class="meta mt-[0.7em]">
           <FormattedDate date={pubDate} />
           {
@@ -68,7 +62,7 @@ const share = await shareCard(card);
           }
           {` · ${minutesRead}`}
         </p>
-      </PageHeader>
+      </header>
 
       <TableOfContents headings={headings} />
 
@@ -77,11 +71,7 @@ const share = await shareCard(card);
       </div>
     </article>
 
-    <footer>
-      <a class="text-foreground-dim no-underline hover:text-accent" href="/blog"
-        >Writing</a
-      >
-    </footer>
+    <AfterMatter post={post} url={canonical} />
   </main>
 
   <script

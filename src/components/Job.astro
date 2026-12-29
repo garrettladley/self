@@ -1,0 +1,34 @@
+---
+import type { ExperienceEntry } from "../data/experience";
+import { ANALYTICS_EVENTS } from "../analytics";
+import Entry from "./Entry.astro";
+
+/** A job as one line: company, role, an optional linked note, and the years. */
+interface Props {
+  job: ExperienceEntry;
+}
+
+const { job } = Astro.props;
+const { company, role, period, note } = job;
+---
+
+<Entry name={company} detail={role} meta={period}>
+  {
+    note && (
+      <Fragment>
+        {" ("}
+        <a
+          class="link"
+          href={note.href}
+          title={note.text}
+          target="_blank"
+          rel="noopener"
+          data-analytics-event={ANALYTICS_EVENTS.experienceLinkClicked}
+        >
+          {note.label}
+        </a>
+        {")"}
+      </Fragment>
+    )
+  }
+</Entry>

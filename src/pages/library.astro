@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeader from "../components/PageHeader.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Section from "../components/Section.astro";
 import { AUTHOR } from "../consts";
 import { library } from "../data/library";
 ---
@@ -11,32 +12,18 @@ import { library } from "../data/library";
   pageType="CollectionPage"
 >
   <main class="doc flow">
-    <PageHeader title="Library" />
+    <Breadcrumbs current="Library" />
 
     {
-      /* A reading ledger: the year sits in a right-aligned gutter and titles hang
-        off a shared spine. Hairline rules separate the years. */
+      library.map(({ year, books }) => (
+        <Section heading={String(year)}>
+          <ul role="list">
+            {books.map(({ title }) => (
+              <li>{title}</li>
+            ))}
+          </ul>
+        </Section>
+      ))
     }
-    <div>
-      {
-        library.map((yearGroup, i) => (
-          <section
-            class:list={[
-              "grid items-baseline grid-cols-[2.75rem_1fr] gap-x-[1.5em] sm:grid-cols-[3.5rem_1fr] sm:gap-x-[2em]",
-              i > 0 && "mt-[1.9em] border-t border-border pt-[1.9em]",
-            ]}
-          >
-            <h2 class="font-mono text-meta text-foreground">
-              {yearGroup.year}
-            </h2>
-            <ul class="flex flex-col gap-[0.2em]" role="list">
-              {yearGroup.books.map((book) => (
-                <li class="text-foreground-soft">{book.title}</li>
-              ))}
-            </ul>
-          </section>
-        ))
-      }
-    </div>
   </main>
 </BaseLayout>

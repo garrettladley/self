@@ -2,12 +2,13 @@
 import type { HTMLAttributes } from "astro/types";
 
 type Props = HTMLAttributes<"h2">;
-const { id, ...props } = Astro.props;
-// The generated footnote heading is only a label for screen readers.
+const { id, class: className, ...props } = Astro.props;
+// The generated heading above footnotes isn't a section of the article. Markdown hides
+// it from view with a class, which we leave off.
 const permalink = id && id !== "footnote-label";
 ---
 
-<h2 {id} {...props}>
+<h2 {id} class={permalink ? className : undefined} {...props}>
   {
     permalink ? (
       <a href={`#${id}`} class="text-inherit no-underline hover:underline">

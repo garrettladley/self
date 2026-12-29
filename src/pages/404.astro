@@ -1,13 +1,13 @@
 ---
 import { AUTHOR } from "../consts";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeader from "../components/PageHeader.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
 ---
 
 <BaseLayout title={`404 - ${AUTHOR}`} description="Page not found" noIndex>
   <main class="doc flow">
-    <PageHeader title="404" />
+    <Breadcrumbs current="404" />
 
-    <p class="text-foreground-soft">That page doesn't exist.</p>
+    <p>That page doesn't exist.</p>
   </main>
 </BaseLayout>

@@ -1,0 +1,114 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+/**
+ * One line of a list: a name, a dim detail after a comma, and optional metadata
+ * set flush right. It's a link when given an `href`; other attributes go on the
+ * link, or on the line when there isn't one.
+ *
+ * On phones an entry with metadata stacks: the detail drops below the name and
+ * the metadata stays on the name's line.
+ *
+ * Children follow the detail. They can hold links only when there's no `href`.
+ */
+interface Props extends HTMLAttributes<"a"> {
+  name: string;
+  detail?: string;
+  meta?: string;
+  /**
+   * What the link covers: the whole `row`, only the `name`, or the whole row with
+   * only the `detail` changing color on hover.
+   */
+  link?: "row" | "name" | "detail";
+  /** With no `href`, clicking the name shows this in a tooltip instead. */
+  tooltip?: string;
+}
+
+const {
+  name,
+  detail,
+  meta,
+  link = "row",
+  tooltip,
+  href,
+  class: className,
+  ...rest
+} = Astro.props;
+const nameLink = href && link === "name";
+const rowLink = href && !nameLink;
+const Tag = rowLink ? "a" : "div";
+const tooltipId = `tooltip-${name.replace(/\W+/g, "-")}`;
+/* Short names get a larger tap area on touch screens. */
+const nameClass =
+  "link relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-[0.5em] pointer-coarse:after:-inset-y-[0.2em]";
+const tone = "transition-colors duration-150 group-hover:text-accent";
+---
+
+<Tag
+  class:list={[
+    rowLink && "group",
+    rowLink &&
+      link === "row" &&
+      "transition-colors duration-150 hover:text-accent",
+    meta &&
+      "grid grid-cols-[1fr_auto] items-baseline gap-x-[1em] sm:flex sm:justify-between",
+    className,
+  ]}
+  {...!nameLink && { href, ...rest }}
+>
+  {
+    /* While stacked, the name and detail are laid out by the grid themselves. */
+  }
+  <span class:list={[meta && "max-sm:contents"]}>
+    <span
+      >{
+        nameLink ? (
+          <a class={nameClass} href={href} {...rest}>
+            {name}
+          </a>
+        ) : !href && tooltip ? (
+          <Fragment>
+            <button
+              type="button"
+              class:list={[nameClass, "cursor-pointer"]}
+              popovertarget={tooltipId}
+            >
+              {name}
+            </button>
+            <span id={tooltipId} class="tooltip" popover="auto">
+              {tooltip}
+            </span>
+          </Fragment>
+        ) : (
+          name
+        )
+      }{detail && <span class:list={[meta && "max-sm:hidden"]}>,</span>}</span
+    >{" "}
+    {
+      detail && (
+        <span
+          class:list={[
+            "text-foreground-dim",
+            tone,
+            meta && "max-sm:col-span-2 max-sm:row-start-2 max-sm:leading-snug",
+          ]}
+        >
+          {detail}
+          <slot />
+        </span>
+      )
+    }
+  </span>{" "}
+  {
+    meta && (
+      <span
+        class:list={[
+          "meta shrink-0 max-sm:col-start-2 max-sm:row-start-1",
+          tone,
+        ]}
+      >
+        {meta}
+      </span>
+    )
+  }
+</Tag>
