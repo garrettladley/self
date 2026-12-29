@@ -1,6 +1,8 @@
 ---
 import { traceOperation } from "../../tracing";
 import { render } from "astro:content";
+import Blockquote from "../../components/mdx/Blockquote.astro";
+import Heading from "../../components/mdx/Heading.astro";
 import BlogIndex from "../../components/BlogIndex.astro";
 import BlogPost from "../../layouts/BlogPost.astro";
 import { getBlogPosts, type BlogPost as BlogPostEntry } from "../../data/blog";
@@ -38,7 +40,7 @@ const rendered = post
       minutesRead={rendered.remarkPluginFrontmatter.minutesRead}
       headings={rendered.headings}
     >
-      <rendered.Content />
+      <rendered.Content components={{ h2: Heading, blockquote: Blockquote }} />
     </BlogPost>
   ) : null
 }
