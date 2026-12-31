@@ -1,5 +1,4 @@
 ---
-import type { MarkdownHeading } from "astro";
 import BaseLayout from "./BaseLayout.astro";
 import type { BlogPost } from "../data/blog";
 import { shareCard } from "../data/cards";
@@ -7,7 +6,6 @@ import AfterMatter from "../components/AfterMatter.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
 import { AUTHOR } from "../consts";
 import FormattedDate from "../components/FormattedDate.astro";
-import TableOfContents from "../components/TableOfContents.astro";
 import { ANALYTICS_EVENTS } from "../analytics";
 import { getSiteUrl, canonicalUrl } from "../site/url";
 import { personId } from "../site/structured-data";
@@ -15,10 +13,9 @@ import { personId } from "../site/structured-data";
 interface Props {
   post: BlogPost;
   minutesRead: string;
-  headings: MarkdownHeading[];
 }
 
-const { post, minutesRead, headings } = Astro.props;
+const { post, minutesRead } = Astro.props;
 const { title, description, pubDate, updatedDate, updates, tags, card } =
   post.data;
 
@@ -26,6 +23,8 @@ const site = getSiteUrl({ url: Astro.url, site: Astro.site });
 const canonical = canonicalUrl(Astro.url.pathname, site);
 const markdown = `${canonical.pathname}.md`;
 const share = await shareCard(card);
+// The date of the last update links to what changed, when that's listed.
+const Updated = updates.length > 0 ? "a" : "span";
 ---
 
 <BaseLayout
@@ -42,40 +41,44 @@ const share = await shareCard(card);
     data-analytics-title={title}
     data-analytics-tags={JSON.stringify(tags)}
   >
-    <Breadcrumbs
-      parents={[{ label: "Writing", href: "/blog" }]}
-      current={title}
-      headline
-    />
+    <Breadcrumbs parents={[{ label: "Writing", href: "/blog" }]} />
 
-    <article class="flow">
+    {
+      /* More space above the headline than below it, so it reads as part of the post. */
+    }
+    <article class="mt-14">
       <header>
         <h1 class="text-title text-balance">{title}</h1>
         <p class="meta mt-[0.7em]">
-          <FormattedDate date={pubDate} />
+          <FormattedDate date={pubDate} short />
           {
             updatedDate && (
               <>
                 {" · "}
-                {updates.length > 0 ? (
-                  <a class="link-quiet" href="#updates">
-                    updated <FormattedDate date={updatedDate} />
-                  </a>
-                ) : (
-                  <Fragment>
-                    updated <FormattedDate date={updatedDate} />
-                  </Fragment>
-                )}
+                <Updated
+                  {...(updates.length > 0 && {
+                    class: "link-quiet",
+                    href: "#updates",
+                  })}
+                >
+                  updated{" "}
+                  <FormattedDate
+                    date={updatedDate}
+                    short
+                    year={
+                      updatedDate.getUTCFullYear() !== pubDate.getUTCFullYear()
+                    }
+                  />
+                </Updated>
               </>
             )
           }
-          {` · ${minutesRead}`}
+          {" · "}
+          <span class="whitespace-nowrap">{minutesRead}</span>
         </p>
       </header>
 
-      <TableOfContents headings={headings} />
-
-      <div class="prose">
+      <div class="prose mt-8">
         <slot />
       </div>
     </article>

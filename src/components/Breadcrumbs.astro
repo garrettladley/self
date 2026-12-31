@@ -6,18 +6,16 @@ import { AUTHOR } from "../consts";
  * matches the one on the home page, so it stays put when you change pages.
  *
  * On index pages the current crumb is the page's <h1>. A page with its own
- * headline (a post) sets `headline`: its crumb is then only a label, so it's cut
- * short when it doesn't fit, and left out on phones.
+ * headline (a post) leaves `current` out, so the trail ends at its parent.
  */
 interface Props {
-  /** The page you're on. */
-  current: string;
+  /** The page you're on, unless its own headline follows. */
+  current?: string;
   /** Pages between home and this one. */
   parents?: { label: string; href: string }[];
-  headline?: boolean;
 }
 
-const { current, parents = [], headline = false } = Astro.props;
+const { current, parents = [] } = Astro.props;
 const trail = [{ label: AUTHOR, href: "/" }, ...parents];
 ---
 
@@ -35,23 +33,23 @@ const trail = [{ label: AUTHOR, href: "/" }, ...parents];
           >
             {i === 0 ? <span class="site-name">{label}</span> : label}
           </a>
-          <span
-            class:list={[
-              "mx-[0.6em] text-foreground-dim opacity-50",
-              headline && i === trail.length - 1 && "max-sm:hidden",
-            ]}
-            aria-hidden="true"
-          >
-            /
-          </span>
+          {(current || i < trail.length - 1) && (
+            <span
+              class="mx-[0.6em] text-foreground-dim opacity-50"
+              aria-hidden="true"
+            >
+              /
+            </span>
+          )}
         </li>
       ))
     }
-    <li
-      class:list={["min-w-0 truncate", headline && "max-sm:hidden"]}
-      aria-current="page"
-    >
-      {headline ? current : <h1>{current}</h1>}
-    </li>
+    {
+      current && (
+        <li aria-current="page">
+          <h1>{current}</h1>
+        </li>
+      )
+    }
   </ol>
 </nav>

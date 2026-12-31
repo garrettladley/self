@@ -21,7 +21,7 @@
   letter-spacing: -0.01em;
   font-size: 1.1875rem;
   margin-top: 2.2em;
-  /* Breathing room above a heading reached from the table of contents. */
+  /* Breathing room above a heading reached from a link to it. */
   scroll-margin-top: 1.5em;
   text-wrap: balance;
 }

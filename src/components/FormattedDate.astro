@@ -1,13 +1,19 @@
 ---
 interface Props {
   date: Date;
+  /** Abbreviate the month. e.g. "Dec 27, 2026" */
+  short?: boolean;
+  /** Leave the year out when it's clear from another date beside this one. */
+  year?: boolean;
 }
 
-const { date } = Astro.props;
+const { date, short = false, year = true } = Astro.props;
 
 // Post dates are date-only, so format in UTC or they slip a day. e.g. "December 27, 2026"
 const formatter = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "long",
+  month: short ? "short" : "long",
+  day: "numeric",
+  year: year ? "numeric" : undefined,
   timeZone: "UTC",
 });
 ---
