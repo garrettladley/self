@@ -26,6 +26,27 @@ export default [
       lintCodeBlocks: true,
     }),
   },
+  {
+    files: ["**/*.{md,mdx}"],
+    rules: {
+      // `.remarkrc.json` only teaches the parser frontmatter and GFM. The rules
+      // are set here, and stay off unless they are given an option.
+      "mdx/heading-increment": ["error", { enabled: true }],
+      "mdx/no-duplicate-definitions": ["error", { enabled: true }],
+      "mdx/no-duplicate-headings": ["error", { enabled: true }],
+      "mdx/no-undefined-references": ["error", {}],
+      "mdx/no-unused-definitions": ["error", { enabled: true }],
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: ":matches(MDLink, MDImage, MDDefinition)[url='']",
+          message: "Unexpected empty URL.",
+        },
+      ],
+      "no-undef": "error",
+      "no-unused-vars": "error",
+    },
+  },
   mdx.flatCodeBlocks,
   ...eslintPluginAstro.configs.recommended,
   ...eslintPluginAstro.configs["jsx-a11y-recommended"],
