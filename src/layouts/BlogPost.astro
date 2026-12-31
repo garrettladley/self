@@ -19,7 +19,8 @@ interface Props {
 }
 
 const { post, minutesRead, headings } = Astro.props;
-const { title, description, pubDate, updatedDate, tags, card } = post.data;
+const { title, description, pubDate, updatedDate, updates, tags, card } =
+  post.data;
 
 const site = getSiteUrl({ url: Astro.url, site: Astro.site });
 const canonical = canonicalUrl(Astro.url.pathname, site);
@@ -55,8 +56,16 @@ const share = await shareCard(card);
           {
             updatedDate && (
               <>
-                {" · updated "}
-                <FormattedDate date={updatedDate} />
+                {" · "}
+                {updates.length > 0 ? (
+                  <a class="link-quiet" href="#updates">
+                    updated <FormattedDate date={updatedDate} />
+                  </a>
+                ) : (
+                  <Fragment>
+                    updated <FormattedDate date={updatedDate} />
+                  </Fragment>
+                )}
               </>
             )
           }

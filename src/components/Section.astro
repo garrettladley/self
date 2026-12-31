@@ -2,14 +2,16 @@
 /** A semibold heading with its content close beneath it. */
 interface Props {
   heading: string;
+  /** Lets other parts of the page link here. */
+  id?: string;
   /** The section's own page, if it has one. */
   href?: string;
 }
 
-const { heading, href } = Astro.props;
+const { heading, id, href } = Astro.props;
 ---
 
-<section>
+<section id={id}>
   <h2 class="mb-[0.25em] font-semibold">
     {
       href ? (
