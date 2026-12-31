@@ -73,6 +73,7 @@ const followUp = [
                 class="block max-sm:py-[0.25em]"
                 name={day.format(date)}
                 detail={summary}
+                link="name"
                 {...(pr && {
                   href: `${REPOSITORY_URL}/pull/${pr}`,
                   ...external,
