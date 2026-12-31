@@ -19,6 +19,17 @@ const blog = defineCollection({
       description: z.string(),
       pubDate: z.coerce.date(),
       updatedDate: z.coerce.date().optional(),
+      /** Notable changes since publishing, newest first, listed after the post. */
+      updates: z
+        .array(
+          z.object({
+            date: z.coerce.date(),
+            summary: z.string().min(1),
+            /** Number of the pull request that made the change, known before it merges. */
+            pr: z.number().int().positive().optional(),
+          }),
+        )
+        .default([]),
       tags: z.array(z.string()).default([]),
       draft: z.boolean().default(false),
       /** Slugs of posts to suggest at the end. `reference` alone only logs a missing one. */

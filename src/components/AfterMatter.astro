@@ -1,13 +1,13 @@
 ---
 import { ANALYTICS_EVENTS } from "../analytics";
-import { SOCIAL_PROFILES } from "../consts";
+import { REPOSITORY_URL, SOCIAL_PROFILES } from "../consts";
 import { getReadNext, postLinks, type BlogPost } from "../data/blog";
 import Entry from "./Entry.astro";
 import Section from "./Section.astro";
 
 /**
- * What follows a post: other posts picked in its `readNext`, then ways to reply,
- * correct it, or see what changed. Footnotes come from the post itself.
+ * What follows a post: its `updates`, other posts picked in its `readNext`, then ways
+ * to reply, correct it, or see what changed. Footnotes come from the post itself.
  */
 interface Props {
   post: BlogPost;
@@ -20,6 +20,10 @@ const { post, url } = Astro.props;
 const month = new Intl.DateTimeFormat("en-US", {
   month: "short",
   year: "numeric",
+  timeZone: "UTC",
+});
+const day = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "long",
   timeZone: "UTC",
 });
 const external = {
@@ -59,6 +63,27 @@ const followUp = [
 ---
 
 <footer class="flow">
+  {
+    post.data.updates.length > 0 && (
+      <Section id="updates" heading="Updates">
+        <ul role="list">
+          {post.data.updates.map(({ date, summary, pr }) => (
+            <li>
+              <Entry
+                class="block max-sm:py-[0.25em]"
+                name={day.format(date)}
+                detail={summary}
+                {...(pr && {
+                  href: `${REPOSITORY_URL}/pull/${pr}`,
+                  ...external,
+                })}
+              />
+            </li>
+          ))}
+        </ul>
+      </Section>
+    )
+  }
   {
     readNext.length > 0 && (
       <Section heading="Read next">
