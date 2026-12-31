@@ -31,7 +31,11 @@ const { posts } = Astro.props;
               <span class="mt-[0.8em] block">{post.data.title}</span>
             </a>
             <p class="meta">
-              <FormattedDate date={post.data.pubDate} />
+              <FormattedDate
+                date={post.data.pubDate}
+                month="long"
+                year={true}
+              />
             </p>
           </li>
         ))
