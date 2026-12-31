@@ -50,7 +50,7 @@ const Updated = updates.length > 0 ? "a" : "span";
       <header>
         <h1 class="text-title text-balance">{title}</h1>
         <p class="meta mt-[0.7em]">
-          <FormattedDate date={pubDate} short />
+          <FormattedDate date={pubDate} month="short" year={true} />
           {
             updatedDate && (
               <>
@@ -64,7 +64,7 @@ const Updated = updates.length > 0 ? "a" : "span";
                   updated{" "}
                   <FormattedDate
                     date={updatedDate}
-                    short
+                    month="short"
                     year={
                       updatedDate.getUTCFullYear() !== pubDate.getUTCFullYear()
                     }
