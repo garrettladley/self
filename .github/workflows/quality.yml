@@ -39,14 +39,15 @@ jobs:
 
       - uses: ./.github/actions/setup
 
-      # The Tailwind rules read src/styles, so a change there invalidates every file.
+      # The MDX parser reads .remarkrc.json and the Tailwind rules read src/styles, so
+      # a change to either invalidates every file.
       - name: Restore ESLint cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .eslintcache
-          key: eslint-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'eslint.config.js', 'src/styles/**') }}-${{ github.sha }}
+          key: eslint-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'eslint.config.js', '.remarkrc.json', 'src/styles/**') }}-${{ github.sha }}
           restore-keys: |
-            eslint-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'eslint.config.js', 'src/styles/**') }}-
+            eslint-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'eslint.config.js', '.remarkrc.json', 'src/styles/**') }}-
 
       - run: pnpm run lint
 
